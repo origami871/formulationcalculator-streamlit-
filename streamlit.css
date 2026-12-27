@@ -1,0 +1,510 @@
+/* The look of Streamlit's own page, menu and widgets, and of the pieces in formulator/ui.py. Colours come from theme.css. */
+:root {
+  --menu: 3.25rem;
+}
+.stApp {
+  background: var(--bg);
+  color: var(--text);
+}
+.stApp,
+.stApp p,
+.stApp li,
+.stApp label,
+.stApp button,
+.stApp input,
+.stApp textarea,
+.stApp h1,
+.stApp h2,
+.stApp h3,
+.stApp h4 {
+  font-family: var(--font);
+  letter-spacing: -0.011em;
+}
+[data-testid="stMainBlockContainer"] {
+  max-width: 1240px;
+  padding: calc(var(--menu) + 4.5rem) 2rem 4rem;
+}
+
+/* the menu: a clear bar with the name on the left and the pages in the middle */
+[data-testid="stHeader"] {
+  height: var(--menu);
+  min-height: var(--menu);
+  background: rgba(250, 250, 252, 0.8);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+[data-testid="stHeader"] [data-testid="stToolbar"] {
+  height: var(--menu);
+  min-height: var(--menu);
+  padding: 0 1.5rem;
+}
+[data-testid="stHeader"] [data-testid="stToolbar"]::before {
+  content: "Formulator";
+  font: 600 18px/1 var(--font);
+  letter-spacing: -0.03em;
+  color: var(--text);
+  margin-right: 1.5rem;
+}
+[data-testid="stTopNavLink"] {
+  border-radius: 999px;
+  padding: 5px 13px;
+  background: none;
+}
+[data-testid="stTopNavLink"] p,
+[data-testid="stTopNavLink"] span {
+  font-size: 14px;
+  color: var(--soft);
+}
+[data-testid="stTopNavLink"]:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+[data-testid="stTopNavLink"][aria-current="page"] {
+  background: var(--text);
+}
+[data-testid="stTopNavLink"][aria-current="page"] p,
+[data-testid="stTopNavLink"][aria-current="page"] span {
+  color: #fff;
+}
+
+/* headlines */
+.stApp h1.fx-h1 {
+  font-size: clamp(38px, 5vw, 64px);
+  font-weight: 600;
+  letter-spacing: -0.036em;
+  line-height: 1.05;
+  max-width: 21ch;
+  padding: 0;
+  margin: 0 0 18px;
+  color: var(--text);
+  text-wrap: balance;
+}
+.stApp .fx-more {
+  color: var(--soft);
+}
+.stApp h2.fx-h2 {
+  font-size: clamp(28px, 3.2vw, 40px);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  padding: 0;
+  margin: 72px 0 10px;
+  color: var(--text);
+}
+.stApp h3.fx-h3 {
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.2;
+  padding: 0;
+  margin: 22px 0 10px;
+  color: var(--text);
+}
+.stApp h3.fx-h3 .fx-more {
+  font-weight: 400;
+}
+.stApp h4 {
+  font-weight: 600;
+  letter-spacing: -0.024em;
+  padding: 0;
+}
+.stApp p.fx-lead {
+  font-size: 20px;
+  line-height: 1.42;
+  letter-spacing: -0.016em;
+  color: var(--soft);
+  max-width: 44em;
+  margin: 0 0 26px;
+}
+.stApp p.fx-lead.fx-small {
+  font-size: 17px;
+  margin-bottom: 18px;
+}
+.stApp p.fx-name {
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0 0 6px;
+}
+
+/* buttons and inputs */
+.stApp .stButton button,
+.stApp .stFormSubmitButton button {
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--text);
+  padding: 0.5rem 1.25rem;
+  transition: background 0.2s;
+}
+.stApp .stButton button:hover,
+.stApp .stFormSubmitButton button:hover {
+  background: var(--fill-hover);
+  color: var(--text);
+}
+.stApp button[kind^="primary"] {
+  background: var(--blue) !important;
+}
+.stApp button[kind^="primary"]:hover {
+  background: var(--blue-hover) !important;
+}
+.stApp button[kind^="primary"] p {
+  color: #fff;
+}
+.stApp button:disabled {
+  opacity: 0.4;
+}
+.stApp [data-testid="stWidgetLabel"] p {
+  color: var(--soft);
+  font-size: 14px;
+}
+.stApp [data-testid="stCaptionContainer"] {
+  opacity: 1;
+}
+.stApp [data-testid="stCaptionContainer"] p {
+  color: var(--soft);
+  font-size: 14px;
+}
+.stApp a {
+  text-decoration: none;
+}
+.stApp a:hover {
+  text-decoration: underline;
+}
+[data-testid="stButtonGroup"] > div {
+  flex-wrap: wrap;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* cards */
+.stApp [data-testid="stExpander"] details {
+  border: 0;
+  border-radius: 18px;
+  background: var(--card);
+  overflow: hidden;
+}
+.stApp [data-testid="stExpander"] summary {
+  padding: 14px 20px;
+  background: none;
+  border: 0;
+}
+.stApp [data-testid="stExpander"] summary:hover {
+  color: var(--link);
+}
+.stApp [data-testid="stExpanderDetails"] {
+  padding: 10px 20px 20px;
+  border: 0;
+}
+.stApp [data-testid="stMetricValue"] {
+  font-size: 44px;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+.stApp [data-testid="stAlertContainer"] {
+  border-radius: 16px;
+}
+
+/* tables */
+.fx-scroll {
+  overflow-x: auto;
+  background: var(--card);
+  border-radius: 18px;
+  padding: 6px 20px;
+  margin-bottom: 12px;
+}
+[data-testid="stExpanderDetails"] .fx-scroll {
+  padding: 0;
+}
+.stApp table.fx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  margin: 0;
+  border: 0;
+}
+.fx-table:not(:has(th:not(:empty))) thead {
+  display: none;
+}
+.stApp .fx-table:not(:has(th:not(:empty))) tbody tr:first-child {
+  border-top: 0;
+}
+.stApp .fx-table tr,
+.stApp .fx-table th,
+.stApp .fx-table td {
+  border: 0;
+}
+.fx-table th,
+.fx-table td {
+  padding: 11px 10px !important;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  vertical-align: top;
+}
+.fx-table th {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--soft) !important;
+}
+.stApp .fx-table tbody tr {
+  border-top: 1px solid var(--fill);
+}
+.fx-table th:first-child,
+.fx-table td:first-child {
+  text-align: left;
+  padding-left: 0 !important;
+}
+.fx-table.fx-words th,
+.fx-table.fx-words td {
+  text-align: left;
+}
+
+/* small pieces: tags, pills, notes and ruled lists */
+.fx-tag {
+  display: inline-grid;
+  place-items: center;
+  width: 1.55em;
+  height: 1.55em;
+  border-radius: 50%;
+  font-size: 0.82em;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: #fff;
+  vertical-align: 0.08em;
+}
+.fx-A {
+  background: var(--blue);
+}
+.fx-B {
+  background: var(--orange);
+}
+.fx-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.fx-pill::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.fx-ok {
+  color: var(--ok);
+}
+.fx-high {
+  color: var(--high);
+}
+.fx-soft {
+  color: var(--soft);
+}
+.stApp p.fx-note {
+  margin: 0 0 14px;
+  line-height: 1.4;
+}
+.fx-note b {
+  font-weight: 600;
+}
+.fx-note small {
+  display: block;
+  font-size: 14px;
+  color: var(--soft);
+}
+.fx-entries {
+  background: var(--card);
+  border-radius: 18px;
+  padding: 4px 20px;
+  margin-bottom: 14px;
+}
+.fx-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 0.8fr);
+  gap: 6px 28px;
+  padding: 15px 0;
+  border-top: 1px solid var(--fill);
+}
+.fx-entry:first-child {
+  border-top: 0;
+}
+.fx-entry b {
+  font-weight: 600;
+  font-size: 16px;
+}
+.stApp .fx-entry p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.fx-entry small {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+[data-testid="stExpanderDetails"] .fx-entries {
+  padding: 0;
+}
+
+/* the feel chart: formulas A and B on one 0-10 scale */
+.fx-feel {
+  display: grid;
+  grid-template-columns: auto minmax(90px, 1fr) 34px 34px;
+  gap: 14px 26px;
+  align-items: center;
+  background: var(--card);
+  border-radius: var(--round);
+  padding: 26px 32px;
+  margin-bottom: 12px;
+  font-size: 16px;
+  line-height: 1.3;
+}
+.fx-feel small {
+  display: block;
+  font-size: 13px;
+  color: var(--soft);
+}
+.fx-feel b {
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.fx-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--soft);
+}
+.fx-line {
+  position: relative;
+  height: 24px;
+  background:
+    linear-gradient(var(--line), var(--line)) center/1px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) left/1px 100% no-repeat,
+    linear-gradient(var(--line), var(--line)) right/1px 100% no-repeat,
+    linear-gradient(var(--fill), var(--fill)) center/100% 2px no-repeat;
+}
+.fx-gap {
+  position: absolute;
+  top: 10px;
+  height: 4px;
+  background: var(--mid);
+}
+.fx-mark {
+  position: absolute;
+  top: 4px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2.5px var(--card);
+}
+.fx-mark.fx-B {
+  border-radius: 3px;
+  transform: rotate(45deg) scale(0.86);
+}
+.fx-foot {
+  margin-top: 88px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+.stApp .fx-foot p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--soft);
+  max-width: 70em;
+}
+
+/* the interactive pages: hide the text box that carries their messages, and let the frame grow to the height it asks for */
+[class*="st-key-"][class*="-inbox"] {
+  display: none;
+}
+[data-testid="stMain"] iframe {
+  border: 0;
+  display: block;
+  width: 100%;
+}
+[data-testid="stMain"] .stElementContainer:has(iframe) {
+  height: auto !important;
+  flex: 0 0 auto !important;
+}
+
+/* Ask Claude: a button in the bottom right corner of every page, and its chat */
+.st-key-fx_claude {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 1000;
+  width: auto !important;
+}
+.st-key-fx_claude [data-testid="stPopover"] button {
+  background: var(--text);
+  border: 0;
+  border-radius: 999px;
+  padding: 0.65rem 1.25rem;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.22),
+    0 8px 30px rgba(0, 0, 0, 0.2);
+}
+.st-key-fx_claude [data-testid="stPopover"] button:hover {
+  background: #000;
+}
+.st-key-fx_claude [data-testid="stPopover"] button * {
+  color: #fff;
+}
+[data-testid="stPopoverBody"] {
+  border: 0;
+  border-radius: 24px;
+  background: var(--card);
+  width: min(420px, calc(100vw - 28px));
+  max-height: min(680px, calc(100vh - 110px));
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.22);
+}
+.fx-msg {
+  max-width: 90%;
+  width: fit-content;
+  padding: 10px 15px;
+  border-radius: 20px;
+  font-size: 15px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0 0 4px;
+}
+.fx-user {
+  margin-left: auto;
+  background: var(--blue);
+  color: #fff;
+}
+.fx-assistant {
+  background: var(--fill);
+}
+.fx-error {
+  background: var(--high-tint);
+  color: var(--high);
+}
+
+@media (max-width: 760px) {
+  [data-testid="stMainBlockContainer"] {
+    padding-left: 1.1rem;
+    padding-right: 1.1rem;
+    padding-top: calc(var(--menu) + 2.5rem);
+  }
+  .fx-entry {
+    grid-template-columns: 1fr;
+  }
+  .fx-feel {
+    grid-template-columns: 1fr 34px 34px;
+    grid-auto-flow: dense;
+    gap: 6px 14px;
+    padding: 22px;
+  }
+  .fx-feel .fx-line,
+  .fx-feel .fx-ends {
+    grid-column: 1/-1;
+  }
+}

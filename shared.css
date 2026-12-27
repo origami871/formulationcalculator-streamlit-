@@ -1,0 +1,570 @@
+/* The pieces that the three interactive pages have in common. Colours come from theme.css. */
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+}
+body {
+  margin: 0;
+  color: var(--text);
+  font: 400 16px/1.5 var(--font);
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 600;
+  letter-spacing: -0.024em;
+  line-height: 1.08;
+}
+p {
+  margin: 0;
+}
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.hint {
+  color: var(--soft);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* buttons, switches and search */
+.btn {
+  border: 0;
+  border-radius: 999px;
+  background: var(--fill);
+  padding: 9px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.btn:hover {
+  background: var(--fill-hover);
+}
+.btn.pri {
+  background: var(--blue);
+  color: #fff;
+}
+.btn.pri:hover {
+  background: var(--blue-hover);
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.textbtn {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--link);
+  cursor: pointer;
+  font-size: 14px;
+}
+.textbtn:hover {
+  text-decoration: underline;
+}
+.seg {
+  display: inline-flex;
+  background: var(--fill);
+  border-radius: 999px;
+  padding: 3px;
+}
+.seg button {
+  border: 0;
+  background: none;
+  padding: 6px 15px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--card);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+}
+.find {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--fill);
+  border-radius: 12px;
+  padding: 9px 14px;
+  color: var(--soft);
+  font-size: 13px;
+}
+.find svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+.find input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: var(--text);
+  font-size: 16px;
+}
+.find input::placeholder {
+  color: var(--soft);
+}
+.find:focus-within {
+  box-shadow: 0 0 0 3px var(--focus);
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* an ingredient you can drag or press */
+.sw {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex: none;
+  display: inline-block;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  background: var(--bg);
+  border-radius: 999px;
+  padding: 8px 14px 8px 12px;
+  white-space: nowrap;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+.chip:hover {
+  background: var(--fill);
+}
+.chip.ghost {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 50;
+  pointer-events: none;
+  margin: 0;
+  background: var(--card);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.22);
+  cursor: grabbing;
+  transition: none;
+}
+body.dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+body.out .chip.ghost {
+  opacity: 0.6;
+  text-decoration: line-through;
+}
+
+/* a phase of the formula, and one ingredient in it */
+.zone {
+  border-top: 1px solid var(--line);
+  padding: 4px 0 8px;
+}
+.zone > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 10px 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+}
+.zone > header span {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+.zone .none {
+  color: var(--soft);
+  font-size: 14px;
+  padding: 4px 0 10px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 11px minmax(0, 1.3fr) minmax(56px, 1fr) 78px 22px;
+  gap: 10px;
+  align-items: center;
+  padding: 7px 0;
+  border-radius: 10px;
+  transition: background 0.4s;
+}
+.row.flash {
+  background: var(--blue-tint);
+}
+.row .nm {
+  min-width: 0;
+  touch-action: none;
+}
+.row .nm b {
+  font-weight: 500;
+  font-size: 15px;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row .nm small {
+  color: var(--soft);
+  font-size: 12px;
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row .num {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--bg);
+  border-radius: 9px;
+  padding: 5px 9px;
+  color: var(--soft);
+  font-size: 15px;
+}
+.row .num input {
+  width: 100%;
+  min-width: 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  text-align: right;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  -moz-appearance: textfield;
+}
+.row .num:focus-within {
+  box-shadow: 0 0 0 3px var(--focus);
+}
+.row.off .num {
+  box-shadow: 0 0 0 1.5px var(--high);
+}
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+.row .rm {
+  border: 0;
+  background: none;
+  color: var(--soft);
+  cursor: pointer;
+  font-size: 19px;
+  line-height: 1;
+  padding: 2px;
+  border-radius: 50%;
+}
+.row .rm:hover {
+  color: var(--high);
+}
+.row .qs {
+  grid-column: 3/6;
+  color: var(--soft);
+  font-size: 14px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.row .qs b {
+  color: var(--text);
+  font-weight: 500;
+  font-size: 16px;
+}
+
+/* sliders: --a to --b is the usual range of the ingredient */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 24px;
+  background: none;
+  cursor: pointer;
+  margin: 0;
+  --band: var(--blue-soft);
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--fill) 0 var(--a, 0%),
+    var(--band) var(--a, 0%) var(--b, 100%),
+    var(--fill) var(--b, 100%) 100%
+  );
+}
+input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--fill) 0 var(--a, 0%),
+    var(--band) var(--a, 0%) var(--b, 100%),
+    var(--fill) var(--b, 100%) 100%
+  );
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  margin-top: -8px;
+  border: 0;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.22);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  border: 0;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.08),
+    0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+/* the bottle */
+.bottle {
+  display: block;
+  overflow: visible;
+}
+.bottle .layer {
+  cursor: grab;
+}
+.bottle .layer:hover {
+  filter: brightness(1.06);
+}
+
+/* stability: the ring and the list of checks */
+.ring {
+  position: relative;
+  flex: none;
+}
+.ring svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.ring circle {
+  fill: none;
+  stroke-width: 8;
+}
+.ring .t {
+  stroke: var(--fill);
+}
+.ring .v {
+  stroke: var(--ok);
+  stroke-linecap: round;
+  transition:
+    stroke-dashoffset 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    stroke 0.3s;
+}
+.ring div {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.chk {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.chk li {
+  padding: 10px 0 10px 24px;
+  border-top: 1px solid var(--line);
+  position: relative;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.chk li b {
+  color: var(--text);
+  font-weight: 500;
+  display: block;
+}
+.chk li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 16px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.chk li.high::before {
+  background: var(--high);
+}
+.chk li.warn::before {
+  background: none;
+  border: 2.5px solid var(--warn);
+}
+.chk li.info::before {
+  background: none;
+  border: 1.5px solid var(--mid);
+}
+details summary {
+  cursor: pointer;
+  color: var(--link);
+  font-size: 14px;
+  padding: 10px 0;
+}
+
+/* texture readings: a scale with the 19 creams as ticks, a band for the average miss and a mark for the prediction */
+.scale {
+  position: relative;
+  height: 22px;
+}
+.scale::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(0, 0, 0, 0.12);
+}
+.scale i {
+  position: absolute;
+  top: 6px;
+  width: 1.5px;
+  height: 10px;
+  margin-left: -0.75px;
+  background: rgba(0, 0, 0, 0.28);
+}
+.scale .band {
+  position: absolute;
+  top: 7px;
+  height: 8px;
+  border-radius: 4px;
+  opacity: 0.28;
+  background: var(--blue);
+  transition:
+    left 0.25s,
+    width 0.25s;
+}
+.scale .mark {
+  position: absolute;
+  top: 3px;
+  width: 16px;
+  height: 16px;
+  margin-left: -8px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 2.5px #fff;
+  transition: left 0.25s;
+}
+.scale .B {
+  background: var(--orange);
+}
+.scale .mark.B {
+  border-radius: 3px;
+  transform: rotate(45deg) scale(0.86);
+}
+svg.cream {
+  display: block;
+  width: 100%;
+  transition:
+    opacity 0.3s,
+    filter 0.3s;
+}
+svg.cream.empty {
+  opacity: 0.4;
+  filter: grayscale(1);
+}
+
+/* small messages */
+#tip {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  background: rgba(29, 29, 31, 0.94);
+  color: #d2d2d7;
+  border-radius: 14px;
+  padding: 10px 14px;
+  max-width: 270px;
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+#tip.on {
+  opacity: 1;
+}
+#tip b {
+  display: block;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+#toast {
+  position: fixed;
+  z-index: 70;
+  background: rgba(29, 29, 31, 0.94);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+  max-width: min(460px, 90vw);
+  text-align: center;
+}
+#toast.on {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

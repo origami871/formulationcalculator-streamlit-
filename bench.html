@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Formulation workbench</title>
+    <style>
+      /*THEME*/
+    </style>
+    <style>
+      /*SHARED_CSS*/
+    </style>
+    <style>
+      /* The workbench of the Formulation page: the ingredient library, formulas A and B side by side, and the comparison of their textures. */
+      html,
+      body {
+        overflow: hidden;
+      }
+      .panel {
+        background: var(--card);
+        border-radius: var(--round);
+        padding: 28px 32px;
+      }
+      .panel h2 {
+        font-size: 28px;
+      }
+
+      /* ingredient library */
+      .libhead {
+        display: flex;
+        gap: 16px 28px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+      .libhead .find {
+        flex: 1;
+        max-width: 380px;
+        min-width: 220px;
+      }
+      .pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px;
+        margin: 0 0 20px -2px;
+      }
+      .pills button {
+        border: 0;
+        background: none;
+        border-radius: 999px;
+        padding: 6px 11px;
+        font-size: 14px;
+        color: var(--soft);
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .pills button:hover {
+        background: var(--bg);
+      }
+      .pills button[aria-pressed="true"] {
+        background: var(--text);
+        color: #fff;
+      }
+      #library {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      #library .chip {
+        padding: 5px 5px 5px 13px;
+      }
+      #library small {
+        color: var(--soft);
+        font-size: 12.5px;
+      }
+      .ab {
+        display: inline-flex;
+        gap: 3px;
+      }
+      .ab button {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 0;
+        background: var(--fill);
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--soft);
+        padding: 0;
+        transition:
+          background 0.15s,
+          color 0.15s;
+      }
+      .ab button:hover {
+        background: var(--fill-hover);
+        color: var(--text);
+      }
+      .ab button[data-slot="A"][aria-pressed="true"] {
+        background: var(--blue);
+        color: #fff;
+      }
+      .ab button[data-slot="B"][aria-pressed="true"] {
+        background: var(--orange);
+        color: #fff;
+      }
+      .lib .hint {
+        margin-top: 20px;
+      }
+
+      /* formulas A and B */
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        align-items: start;
+        margin: 20px 0;
+      }
+      .fcard {
+        min-width: 0;
+        padding: 28px;
+        transition: box-shadow 0.2s;
+      }
+      body.dragging .fcard {
+        box-shadow: 0 0 0 2px var(--line);
+      }
+      body.dragging .fcard.over {
+        box-shadow: 0 0 0 3px var(--blue);
+      }
+      body.dragging .fcard.over[data-slot="B"] {
+        box-shadow: 0 0 0 3px var(--orange);
+      }
+      .fcard[data-slot="B"] input[type="range"] {
+        --band: var(--orange-soft);
+      }
+      .fcard[data-slot="B"] .row.flash {
+        background: var(--orange-tint);
+      }
+      .fhead {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .tag {
+        flex: none;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-weight: 600;
+        color: #fff;
+        background: var(--blue);
+      }
+      .tag.B {
+        background: var(--orange);
+      }
+      .fname {
+        flex: 1;
+        min-width: 0;
+        background: none;
+        border: 0;
+        border-radius: 8px;
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: -0.024em;
+        line-height: 1.2;
+        padding: 4px 6px;
+        margin-left: -6px;
+        outline: 0;
+        text-overflow: ellipsis;
+      }
+      .fname:hover,
+      .fname:focus {
+        background: var(--bg);
+      }
+      .tot {
+        flex: none;
+        font-size: 14px;
+        color: var(--soft);
+      }
+      .ph {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: var(--fill);
+        border-radius: 999px;
+        padding: 7px 15px;
+        font-size: 14px;
+      }
+      .ph input {
+        width: 34px;
+        background: none;
+        border: 0;
+        outline: 0;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+        -moz-appearance: textfield;
+      }
+      .ph:focus-within {
+        box-shadow: 0 0 0 3px var(--focus);
+      }
+      .controls + .controls {
+        margin-top: 10px;
+      }
+      .phwin {
+        font-size: 13px;
+        color: var(--soft);
+        margin-left: 4px;
+      }
+
+      /* predicted texture, inside each card */
+      .tex {
+        border-radius: 20px;
+        background: var(--blue-tint);
+        padding: 20px 22px 18px;
+        margin: 20px 0 22px;
+      }
+      .fcard[data-slot="B"] .tex {
+        background: var(--orange-tint);
+      }
+      .texhead {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: baseline;
+        font-size: 14px;
+        color: var(--on-tint);
+      }
+      .state {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+      }
+      .state::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--ok);
+      }
+      .state.guide::before {
+        background: var(--warn);
+      }
+      .state.outside::before {
+        background: var(--mid);
+      }
+      .texbody {
+        display: grid;
+        grid-template-columns: minmax(120px, 190px) minmax(0, 1fr);
+        gap: 6px 26px;
+        align-items: center;
+        margin-top: 8px;
+      }
+      .texword {
+        font-size: 44px;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        line-height: 1.05;
+      }
+      .empty + div .texword {
+        font-size: 30px;
+        letter-spacing: -0.032em;
+      }
+      .texwhy {
+        font-size: 15px;
+        line-height: 1.4;
+        color: var(--on-tint);
+        margin-top: 6px;
+      }
+      .reads {
+        display: grid;
+        grid-template-columns: auto minmax(60px, 1fr) auto;
+        gap: 7px 16px;
+        align-items: center;
+        font-size: 15px;
+      }
+      .reads b {
+        font-weight: 600;
+        text-align: right;
+        white-space: nowrap;
+      }
+      .reads small {
+        font-weight: 400;
+        color: var(--on-tint);
+        font-size: 13px;
+      }
+      .tex .reads {
+        margin-top: 14px;
+      }
+      .needs {
+        list-style: none;
+        margin: 14px 0 16px;
+        padding: 0;
+        font-size: 14px;
+      }
+      .needs li {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 5px 0;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+      }
+      .needs li span:last-child {
+        color: var(--on-tint);
+        white-space: nowrap;
+      }
+      .texfoot {
+        font-size: 13px;
+        color: var(--on-tint);
+        margin-top: 12px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .fbody {
+        display: grid;
+        grid-template-columns: 104px minmax(0, 1fr);
+        gap: 24px;
+        align-items: start;
+      }
+      .fbody .bottle {
+        width: 104px;
+      }
+      .fbody .zone:first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+      .stab {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+        border-top: 1px solid var(--line);
+        margin-top: 12px;
+        padding: 20px 0 14px;
+      }
+      .stab .ring {
+        width: 72px;
+        height: 72px;
+      }
+      .stab .ring div {
+        font-size: 22px;
+      }
+      .stab h3 {
+        font-size: 19px;
+        margin-bottom: 3px;
+      }
+
+      /* the two textures on one scale */
+      .versus {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+        gap: 20px 56px;
+        align-items: center;
+      }
+      .versus h2 {
+        font-size: 32px;
+        margin-bottom: 10px;
+      }
+      .versus p {
+        color: var(--soft);
+      }
+      .versus .reads {
+        grid-template-columns: auto minmax(80px, 1fr) auto auto;
+        gap: 10px 18px;
+      }
+      .versus .reads .k {
+        font-size: 13px;
+        color: var(--soft);
+        text-align: right;
+      }
+      .ends {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--soft);
+      }
+
+      @media (max-width: 900px) {
+        .grid,
+        .versus {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 560px) {
+        .panel,
+        .fcard {
+          padding: 20px;
+        }
+        .texbody,
+        .fbody {
+          grid-template-columns: 1fr;
+        }
+        .texbody .cream {
+          max-width: 170px;
+        }
+        .fbody .bottle,
+        #library small,
+        .fhead .tot {
+          display: none;
+        }
+        .reads,
+        .versus .reads {
+          grid-template-columns: 1fr auto auto;
+          grid-auto-flow: dense;
+          gap: 4px 14px;
+        }
+        .tex .reads {
+          grid-template-columns: 1fr auto;
+        }
+        .reads .scale,
+        .reads .ends {
+          grid-column: 1/-1;
+        }
+        .row {
+          grid-template-columns: 11px minmax(0, 1fr) 84px 22px;
+        }
+        .row input[type="range"] {
+          grid-column: 1/5;
+          grid-row: 2;
+        }
+        .row .qs {
+          grid-column: 3/5;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main id="app">
+      <section class="panel lib">
+        <div class="libhead">
+          <h2>Ingredients</h2>
+          <label class="find"
+            ><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <circle cx="7" cy="7" r="5" />
+              <path d="M11 11l4 4" stroke-linecap="round" />
+            </svg>
+            <input id="q" type="search" placeholder="Search by name or what it does" aria-label="Search ingredients"
+          /></label>
+        </div>
+        <div class="pills" id="roles" role="group" aria-label="Show ingredients that work as"></div>
+        <div id="library"></div>
+        <p class="hint">
+          Press A or B to add an ingredient to that formula, and again to take it out. You can also drag it there.
+        </p>
+      </section>
+      <div class="grid" id="grid"></div>
+      <section class="panel versus" id="versus" aria-live="polite"></section>
+    </main>
+    <div id="tip"></div>
+    <div id="toast" role="status"></div>
+
+    <script>
+      window.__DATA__ = /*DATA*/ null;
+    </script>
+    <script>
+      /*SHARED_JS*/
+    </script>
+    <script>
+      (async function () {
+        "use strict";
+        const {$, $$, esc, clamp, fmt, INGS, ING, ROLES, ZONES, MODEL} = FX;
+        const FIRM = MODEL.outputs[0],
+          SLOTS = ["A", "B"],
+          other = s => (s === "A" ? "B" : "A"),
+          card = s => $(`.fcard[data-slot="${s}"]`);
+
+        // ============================================================ the two formulas
+        // The page starts from formulas A and B as Python holds them, and sends them back a moment after every change.
+        const bridge = FX.bridge("bench"),
+          F = {},
+          undo = {A: null, B: null};
+        const saved = ((await bridge.ready()) || {}).formulas || {};
+        for (const s of SLOTS) {
+          const f = saved[s] || {};
+          F[s] = {
+            name: f.name || `Formula ${s}`,
+            ptype: f.ptype === "Rinse-off" ? "Rinse-off" : "Leave-on",
+            ph: f.ph || [5, 6],
+            amounts: Object.fromEntries(Object.entries(f.amounts || {}).filter(([id]) => ING[id] && id !== "aqua")),
+          };
+        }
+        let live = false,
+          timer = null;
+        function sync() {
+          if (live) {
+            clearTimeout(timer);
+            timer = setTimeout(() => bridge.send("formulas", {formulas: F}), 350);
+          }
+        }
+
+        // ============================================================ the library: search, filter by job, and chips for A and B
+        let query = "",
+          role = "";
+        function buildLibrary() {
+          $("#roles").innerHTML = ["", ...ROLES]
+            .map(
+              r =>
+                `<button type="button" data-role="${esc(r)}" aria-pressed="${r === role}">${esc(r) || "All"}</button>`,
+            )
+            .join("");
+          $$("#roles button").forEach(b =>
+            b.addEventListener("click", () => {
+              role = b.dataset.role;
+              buildLibrary();
+            }),
+          );
+          const text = query.trim().toLowerCase();
+          const found = INGS.filter(
+            i =>
+              i.id !== "aqua" &&
+              (!role || i.roles.includes(role)) &&
+              [i.short, i.inci, i.func, ...i.roles].join(" ").toLowerCase().includes(text),
+          ).sort((a, b) => ROLES.indexOf(a.roles[0]) - ROLES.indexOf(b.roles[0]));
+          const button = (i, s) =>
+            `<button type="button" data-slot="${s}" aria-pressed="false" aria-label="${esc(i.short)} in formula ${s}">${s}</button>`;
+          $("#library").innerHTML =
+            found
+              .map(
+                i =>
+                  `<div class="chip" data-id="${i.id}">${FX.sw(i)}<span>${esc(i.short)}</span><small>${esc(i.roles.join(", ").toLowerCase().replace("ph ", "pH "))}</small><span class="ab">${SLOTS.map(s => button(i, s)).join("")}</span></div>`,
+              )
+              .join("") || `<p class="hint">No ingredient matches “${esc(query)}”.</p>`;
+          $$("#library .chip").forEach(c => {
+            const i = ING[c.dataset.id];
+            c.addEventListener("pointerdown", e => {
+              if (!e.target.closest("button")) pickUp(e, i, null, c);
+            });
+            $$("button", c).forEach(b =>
+              b.addEventListener("click", () => {
+                const s = b.dataset.slot;
+                if (F[s].amounts[i.id] == null) add(s, i.id);
+                else remove(s, i.id);
+              }),
+            );
+            FX.tip.on(c, () => FX.ingredientTip(i));
+          });
+          markLibrary();
+          fit();
+        }
+        function markLibrary() {
+          $$("#library .chip").forEach(c =>
+            $$("button", c).forEach(b =>
+              b.setAttribute("aria-pressed", F[b.dataset.slot].amounts[c.dataset.id] != null),
+            ),
+          );
+        }
+        $("#q").addEventListener("input", e => {
+          query = e.target.value;
+          buildLibrary();
+        });
+
+        // ============================================================ the cards
+        const cardHTML = s => `<article class="panel fcard" data-slot="${s}">
+  <header class="fhead"><span class="tag ${s}">${s}</span><input class="fname" maxlength="60" aria-label="Name of formula ${s}" spellcheck="false"><span class="tot" data-count></span></header>
+  <div class="controls">
+    <button class="btn pri" type="button" data-act="suggest">Suggest a formula</button>
+    <button class="btn" type="button" data-act="copy">Copy ${other(s)}</button>
+    <button class="btn" type="button" data-act="clear">Clear</button>
+    <button class="btn" type="button" data-act="undo" disabled>Undo</button>
+  </div>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Product type"><button type="button" data-ptype="Leave-on">Leave-on</button><button type="button" data-ptype="Rinse-off">Rinse-off</button></div>
+    <label class="ph">pH <input data-ph="0" type="number" min="3" max="9" step="0.1" aria-label="Lowest target pH"> to <input data-ph="1" type="number" min="3" max="9" step="0.1" aria-label="Highest target pH"></label>
+    <span class="phwin" data-phwin></span>
+  </div>
+  <section class="tex" aria-label="Predicted texture of formula ${s}">
+    <div class="texhead"><span>Sensory texture, predicted by machine learning</span><span class="state" data-state></span></div>
+    <div class="texbody"><svg class="cream" aria-hidden="true"></svg><div><div class="texword" data-word></div><p class="texwhy" data-why></p></div></div>
+    <div data-tex></div>
+    <div class="texfoot"><span data-texfoot></span><button type="button" class="textbtn" data-how>How it works</button></div>
+  </section>
+  <div class="fbody">
+    <svg class="bottle" viewBox="40 20 220 520" role="img" aria-label="Formula ${s} as a bottle: oil phase on top, water phase in the middle, cool-down additions at the bottom">${FX.bottleSVG(s)}</svg>
+    <div data-rows></div>
+  </div>
+  <div class="stab">
+    <div class="ring"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="45"/><circle class="v" data-ring cx="50" cy="50" r="45" stroke-dasharray="282.7" stroke-dashoffset="282.7"/></svg><div data-score>–</div></div>
+    <div><h3 data-risk></h3><p class="hint">Stability score from formulation theory. A serious risk costs 20 points, a caution 7.</p></div>
+  </div>
+  <ul class="chk" data-checks></ul>
+  <details data-okbox><summary data-oksum></summary><ul class="chk" data-ok></ul></details>
+</article>`;
+        $("#grid").innerHTML = SLOTS.map(cardHTML).join("");
+        const bottles = Object.fromEntries(SLOTS.map(s => [s, FX.layers($(".bottle", card(s)))]));
+        const creams = Object.fromEntries(SLOTS.map(s => [s, FX.cream($(".cream", card(s)))]));
+
+        function setInputs(s) {
+          $(".fname", card(s)).value = F[s].name;
+          $$("[data-ph]", card(s)).forEach(el => {
+            el.value = fmt(F[s].ph[el.dataset.ph]);
+          });
+        }
+        function wireCard(s) {
+          const c = card(s),
+            name = $(".fname", c),
+            liquid = $("[data-layers]", c);
+          name.addEventListener("input", () => {
+            F[s].name = name.value;
+            sync();
+          });
+          name.addEventListener("blur", () => {
+            if (!name.value.trim()) {
+              F[s].name = name.value = `Formula ${s}`;
+              sync();
+            }
+          });
+          $$("[data-ptype]", c).forEach(b =>
+            b.addEventListener("click", () => {
+              F[s].ptype = b.dataset.ptype;
+              refresh(s);
+            }),
+          );
+          $$("[data-ph]", c).forEach(el =>
+            el.addEventListener("change", () => {
+              F[s].ph = $$("[data-ph]", c)
+                .map(x => clamp(Math.round((Number(x.value) || 5.5) * 10) / 10, 3, 9))
+                .sort((a, b) => a - b);
+              setInputs(s);
+              refresh(s);
+            }),
+          );
+          $$("[data-act]", c).forEach(b => b.addEventListener("click", () => act(s, b.dataset.act)));
+          $("[data-how]", c).addEventListener("click", () => bridge.go("machine-learning"));
+          // a layer in the bottle shows what it is, and can be pulled out to remove it or across to the other formula
+          const layerAt = e => ING[e.target.dataset && e.target.dataset.id];
+          liquid.addEventListener("pointerdown", e => {
+            const i = layerAt(e);
+            if (i && i.id !== "aqua") pickUp(e, i, s, e.target);
+          });
+          liquid.addEventListener("pointermove", e => {
+            const i = layerAt(e);
+            if (i && !document.body.classList.contains("dragging")) {
+              FX.tip.show(
+                FX.ingredientTip(i, i.id === "aqua" ? FX.itemsOf(F[s].amounts)[0].pct : F[s].amounts[i.id]),
+                e,
+              );
+              light(s, i.id);
+            }
+          });
+          liquid.addEventListener("pointerleave", () => {
+            FX.tip.hide();
+            light(s, null);
+          });
+        }
+        function act(s, what) {
+          const before = JSON.stringify(F[s]),
+            from = other(s),
+            f = F[s];
+          let message;
+          if (what === "undo") {
+            if (!undo[s]) return;
+            F[s] = JSON.parse(undo[s]);
+            message = "Undone";
+          } else if (what === "suggest")
+            message = [
+              FX.suggest(f.amounts, f.ptype),
+              FX.readTexture(FX.itemsOf(f.amounts)).values
+                ? "Amounts are inside the tested range."
+                : "Amounts are typical use levels.",
+            ]
+              .filter(Boolean)
+              .join(" ");
+          else if (what === "copy") {
+            F[s] = {...JSON.parse(JSON.stringify(F[from])), name: `${F[from].name} (copy)`.slice(0, 60)};
+            message = `Formula ${s} is now a copy of formula ${from}`;
+          } else if (what === "clear") {
+            f.amounts = {};
+            message = `Formula ${s} cleared. Press Undo to bring it back.`;
+          } else if (what === "match") {
+            FX.matchTested(f.amounts);
+            message = "Set to the nearest recipe the paper tested. Press Undo to go back.";
+          }
+          undo[s] = before;
+          setInputs(s);
+          rebuild(s);
+          say(message);
+        }
+
+        // ---- everything that follows from the amounts
+        function refresh(s) {
+          const c = card(s),
+            f = F[s],
+            it = FX.itemsOf(f.amounts),
+            over = it[0].pct < 0;
+          FX.markRows($("[data-rows]", c), it);
+          $("[data-count]", c).textContent = over
+            ? `${fmt(100 - it[0].pct)}%, over 100`
+            : `${it.length - 1} ingredient${it.length === 2 ? "" : "s"} and water`;
+          $("[data-count]", c).style.color = over ? "var(--high)" : "";
+          $("[data-phwin]", c).textContent = FX.phWindowText(FX.phWindow(it));
+          // stability: country rules are checked further down the page, in the compliance section
+          const {checks, score} = FX.analyse(it, f.ptype, f.ph),
+            {bad, ok} = FX.sortChecks(checks);
+          $("[data-checks]", c).innerHTML =
+            bad.map(FX.checkHTML).join("") || `<li><b>No risks flagged</b>Every theory check passes.</li>`;
+          $("[data-ok]", c).innerHTML = ok.map(FX.checkHTML).join("");
+          $("[data-oksum]", c).textContent = `Passed checks (${ok.length})`;
+          $("[data-okbox]", c).hidden = !ok.length;
+          $("[data-score]", c).textContent = score ?? "–";
+          $("[data-risk]", c).textContent = FX.riskWord(score);
+          $("[data-ring]", c).style.strokeDashoffset = 282.7 * (1 - (score || 0) / 100);
+          $("[data-ring]", c).style.stroke = FX.riskColour(score);
+          $$("[data-ptype]", c).forEach(b => b.setAttribute("aria-pressed", b.dataset.ptype === f.ptype));
+          $('[data-act="clear"]', c).disabled = it.length === 1;
+          $('[data-act="undo"]', c).disabled = !undo[s];
+          showTexture(s, it);
+          bottles[s].aim(it);
+          animate();
+          markLibrary();
+          sync();
+          fit();
+        }
+        const STATES = {tested: "In tested range", guide: "Rough guide", outside: "Out of range"};
+        const read = {}; // slot -> what the model says about the formula
+        function showTexture(s, it) {
+          const c = card(s),
+            r = (read[s] = FX.readTexture(it)),
+            box = $("[data-tex]", c),
+            state = $("[data-state]", c);
+          state.textContent = STATES[r.state];
+          state.className = "state " + r.state;
+          state.hidden = it.length === 1;
+          $(".cream", c).classList.toggle("empty", !r.values);
+          if (r.values) {
+            creams[s](FX.place(FIRM, r.values[0]));
+            $("[data-word]", c).textContent = FX.firmWord(r.values[0]);
+            $("[data-why]", c).textContent = FX.firmRank(r.values[0]);
+            box.innerHTML = `<div class="reads">${MODEL.outputs
+              .map(
+                (o, n) =>
+                  `<span>${o.name}</span>${FX.scaleHTML(o, [{slot: s, value: r.values[n]}])}<b class="num">${FX.reading(o, r.values[n])} <small>${o.unit} ±${FX.reading(o, o.miss)}</small></b>`,
+              )
+              .join("")}</div>`;
+            $("[data-texfoot]", c).textContent = r.fresh.length
+              ? `${FX.names(r.fresh)} ${r.fresh.length === 1 ? "was" : "were"} not in the ${MODEL.creams.length} creams the model learned from.`
+              : "± is the model's average miss on recipes it had not seen.";
+          } else {
+            creams[s](0.35);
+            const bare = it.length === 1;
+            $("[data-word]", c).textContent = bare ? "No cream yet" : "No prediction";
+            $("[data-why]", c).textContent = bare
+              ? "Add ingredients, or press Suggest a formula for a recipe that the model can read."
+              : `The model only knows recipes like the ${MODEL.creams.length} creams it learned from. These amounts are outside them:`;
+            box.innerHTML = bare
+              ? ""
+              : `<ul class="needs">${r.outside.map(x => `<li><span>${esc(x.name)} ${fmt(x.pct)}%</span><span>tested ${fmt(x.low)}–${fmt(x.high)}%</span></li>`).join("")}</ul>
+      <button class="btn pri" type="button">Match the tested creams</button>`;
+            if (!bare) $("button", box).addEventListener("click", () => act(s, "match"));
+            $("[data-texfoot]", c).textContent = bare
+              ? ""
+              : "Matching also takes out other emulsifiers and thickeners.";
+          }
+          if (read.A && read.B) compare();
+        }
+        // ---- the two textures on one scale, with a verdict that takes the model's error into account
+        function compare() {
+          const o = FIRM,
+            a = read.A.values,
+            b = read.B.values,
+            box = $("#versus");
+          if (!a || !b) {
+            const out = SLOTS.filter(s => !read[s].values);
+            box.innerHTML = `<div><h2>Compare them</h2></div><p>Bring ${out.length === 2 ? "both formulas" : `formula ${out[0]}`} inside the tested range to see the two textures on one scale.</p>`;
+            return;
+          }
+          const gap = b[0] - a[0],
+            size = Math.abs(gap),
+            firmer = gap > 0 ? "B" : "A";
+          const text =
+            size < 0.5
+              ? ["The same.", "Both recipes give the same prediction."]
+              : size < o.miss
+                ? [
+                    "About the same.",
+                    `Their firmness differs by ${FX.reading(o, size)} g. The model misses by ${FX.reading(o, o.miss)} g on average, so it cannot tell them apart.`,
+                  ]
+                : [
+                    `${firmer} is firmer.`,
+                    `By ${FX.reading(o, size)} g, which is ${(size / o.miss).toFixed(1)} times the model's average miss of ${FX.reading(o, o.miss)} g.${size < 2 * o.miss ? " Treat a gap this small with care." : ""}`,
+                  ];
+          box.innerHTML = `<div><h2>${text[0]}</h2><p>${text[1]}</p></div><div class="reads"><span></span><span class="ends"><span>Softest tested</span><span>Firmest tested</span></span><span class="k">A</span><span class="k">B</span>${MODEL.outputs
+            .map(
+              (x, n) =>
+                `<span>${x.name}</span>${FX.scaleHTML(x, [
+                  {slot: "A", value: a[n]},
+                  {slot: "B", value: b[n]},
+                ])}<b class="num">${FX.reading(x, a[n])}</b><b class="num">${FX.reading(x, b[n])} <small>${x.unit}</small></b>`,
+            )
+            .join("")}</div>`;
+        }
+        function rebuild(s) {
+          const root = $("[data-rows]", card(s));
+          root.innerHTML = FX.phasesHTML(FX.itemsOf(F[s].amounts), `formula ${s}`, "Nothing here yet.");
+          FX.wireRows(root, {
+            set: (id, v) => {
+              F[s].amounts[id] = v;
+              refresh(s);
+            },
+            remove: id => remove(s, id),
+            hover: id => light(s, id),
+          });
+          $$(".row .nm", root).forEach(n => {
+            const i = ING[n.parentElement.dataset.id];
+            if (i.id !== "aqua") {
+              n.style.cursor = "grab";
+              n.addEventListener("pointerdown", e => pickUp(e, i, s, n));
+            }
+          });
+          refresh(s);
+        }
+        function add(s, id, pct) {
+          if (F[s].amounts[id] != null) return say(`${ING[id].short} is already in formula ${s}`);
+          undo[s] = JSON.stringify(F[s]);
+          F[s].amounts[id] = pct ?? ING[id].typ ?? 1;
+          rebuild(s);
+          FX.flash(card(s), id);
+          say(`${ING[id].short} added to the ${ZONES[ING[id].zone].toLowerCase()} of formula ${s}`);
+        }
+        function remove(s, id) {
+          if (F[s].amounts[id] == null) return;
+          undo[s] = JSON.stringify(F[s]);
+          delete F[s].amounts[id];
+          rebuild(s);
+          say(`${ING[id].short} removed from formula ${s}`);
+        }
+
+        // ============================================================ the bottles: they move only while something changes
+        const hot = {A: null, B: null};
+        let running = false,
+          last = 0;
+        function light(s, id) {
+          hot[s] = id ? new Set([id]) : null;
+          animate();
+        }
+        function animate() {
+          if (!running) {
+            running = true;
+            last = performance.now();
+            requestAnimationFrame(step);
+          }
+        }
+        function step(now) {
+          const k = FX.reduced ? 1 : 1 - Math.pow(0.84, Math.min(0.5, (now - last) / 1000) * 60);
+          last = now;
+          running = SLOTS.map(s => bottles[s].step(k, hot[s]).moving).some(Boolean);
+          if (running) requestAnimationFrame(step);
+        }
+
+        // ============================================================ drag and drop
+        // from = null: a chip from the library. from = "A" or "B": an ingredient already in that formula. Dropped on a formula it is
+        // added there (with its amount, when it came from the other one). Dropped outside both, it leaves its own formula.
+        function pickUp(e, i, from, source) {
+          const slotAt = ev => {
+            const c = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(".fcard");
+            return c ? c.dataset.slot : null;
+          };
+          FX.drag(e, i, source, {
+            start: () => {},
+            move: ev => {
+              const over = slotAt(ev);
+              SLOTS.forEach(s => card(s).classList.toggle("over", s === over && s !== from));
+              document.body.classList.toggle("out", !!from && !over);
+              scrollHost(ev);
+            },
+            drop: (ev, moved) => {
+              const over = slotAt(ev);
+              SLOTS.forEach(s => card(s).classList.remove("over"));
+              if (!moved) return;
+              if (over && over !== from) add(over, i.id, from ? F[from].amounts[i.id] : undefined);
+              else if (!over && from) remove(from, i.id);
+            },
+          });
+        }
+        // while dragging near the top or bottom of the screen, scroll the Streamlit page, so a card further down can be reached
+        function scrollHost(e) {
+          try {
+            const w = window.parent,
+              y = frameElement.getBoundingClientRect().top + e.clientY;
+            let el = frameElement.parentElement;
+            while (
+              el &&
+              !(/(auto|scroll)/.test(w.getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight + 4)
+            )
+              el = el.parentElement;
+            el = el || w.document.scrollingElement;
+            if (y > w.innerHeight - 70) el.scrollBy(0, 18);
+            else if (y < 120) el.scrollBy(0, -18);
+          } catch (err) {}
+        }
+
+        // a short note that appears where you just acted, because this frame is as tall as the page
+        let px = 0,
+          py = 0;
+        for (const type of ["pointermove", "pointerdown"])
+          addEventListener(
+            type,
+            e => {
+              px = e.clientX;
+              py = e.clientY;
+            },
+            {passive: true},
+          );
+        function say(message) {
+          const t = $("#toast");
+          t.textContent = message;
+          t.classList.add("on");
+          t.style.left = clamp(px - t.offsetWidth / 2, 8, Math.max(8, innerWidth - t.offsetWidth - 8)) + "px";
+          t.style.top = Math.max(8, py - 58) + "px";
+          clearTimeout(say.timer);
+          say.timer = setTimeout(() => t.classList.remove("on"), 2800);
+        }
+        // the frame has to be exactly as tall as its content
+        function fit() {
+          try {
+            const h = Math.ceil($("#app").getBoundingClientRect().height) + 4 + "px";
+            if (frameElement && frameElement.style.height !== h) frameElement.style.height = h;
+          } catch (e) {}
+        }
+
+        buildLibrary();
+        SLOTS.forEach(s => {
+          wireCard(s);
+          setInputs(s);
+          rebuild(s);
+        });
+        live = true;
+        bridge.start();
+        new ResizeObserver(fit).observe($("#app"));
+        setInterval(fit, 1000);
+      })();
+    </script>
+  </body>
+</html>

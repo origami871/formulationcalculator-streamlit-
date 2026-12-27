@@ -1,0 +1,1369 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Formulator Studio</title>
+    <style>
+      /*THEME*/
+    </style>
+    <style>
+      /*SHARED_CSS*/
+    </style>
+    <style>
+      /* The Studio: a bottle that stands in the middle of the opening screen, then docks on the left while three steps scroll past on the right. */
+      body {
+        background: var(--bg);
+        overflow-x: hidden;
+      }
+      section {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* the menu of this page */
+      #bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 20;
+        height: 52px;
+        padding: 0 4vw;
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        border-bottom: 1px solid transparent;
+        transition:
+          background 0.3s,
+          border-color 0.3s;
+      }
+      #bar.solid {
+        background: rgba(245, 245, 247, 0.82);
+        backdrop-filter: saturate(180%) blur(20px);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+        border-color: rgba(0, 0, 0, 0.08);
+      }
+      #bar b {
+        font-size: 21px;
+        font-weight: 600;
+        letter-spacing: -0.024em;
+        margin-right: auto;
+      }
+      #bar a {
+        font-size: 14px;
+        color: var(--soft);
+      }
+      #bar a:hover,
+      #bar a.on {
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      /* the bottle: fixed on the screen, moved by the script */
+      #backdrop {
+        display: none;
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
+        z-index: 6;
+        pointer-events: none;
+        display: grid;
+        place-items: center;
+        perspective: 1200px;
+      }
+      #mover,
+      #tilt {
+        will-change: transform;
+      }
+      #tilt {
+        position: relative;
+        height: min(70vh, 640px);
+        aspect-ratio: 300/560;
+      }
+      #tilt::before {
+        content: "";
+        position: absolute;
+        left: 12%;
+        right: 12%;
+        bottom: 1.5%;
+        height: 9%;
+        border-radius: 50%;
+        background: radial-gradient(closest-side, rgba(0, 0, 0, 0.24), transparent);
+      }
+      #bottle {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        pointer-events: auto;
+      }
+      body.dragging.add #bottle [data-glass] {
+        stroke: var(--blue);
+        stroke-width: 3;
+      }
+      body.dragging.add.over #bottle [data-glass] {
+        stroke-width: 7;
+      }
+      .phase {
+        position: absolute;
+        right: calc(76.7% + 16px);
+        padding-right: 16px;
+        white-space: nowrap;
+        text-align: right;
+        font-size: 14px;
+        line-height: 1.3;
+        color: var(--soft);
+        transform: translateY(-50%);
+      }
+      .phase b {
+        display: block;
+        font-size: 26px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+        color: var(--text);
+        font-variant-numeric: tabular-nums;
+      }
+      .phase::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        top: 50%;
+        height: var(--h, 20px);
+        width: 6px;
+        transform: translateY(-50%);
+        border: 1.5px solid var(--mid);
+        border-right: 0;
+        border-radius: 3px 0 0 3px;
+      }
+
+      /* the opening screen */
+      #hero {
+        height: 100vh;
+        min-height: 560px;
+        display: grid;
+        grid-template-columns: 1fr min(46vh, 400px) 1fr;
+        align-items: center;
+        padding: 0 4vw;
+      }
+      #hero h1 {
+        font-size: clamp(46px, 6.6vw, 112px);
+        letter-spacing: -0.045em;
+        line-height: 1;
+      }
+      #hero h1:first-child {
+        text-align: right;
+      }
+      #hero h1:nth-child(2) {
+        grid-column: 3;
+        color: var(--soft);
+      }
+      #hero .intro {
+        position: absolute;
+        left: 4vw;
+        bottom: 40px;
+        max-width: 330px;
+      }
+      #hero .intro p {
+        color: var(--soft);
+        font-size: 17px;
+        line-height: 1.45;
+        margin-bottom: 18px;
+      }
+      a.btn:hover {
+        text-decoration: none;
+      }
+
+      /* the three steps */
+      .col {
+        margin-left: 50vw;
+        width: min(46vw, 660px);
+        padding-right: 24px;
+      }
+      .block {
+        padding: 15vh 0 5vh;
+      }
+      .step {
+        font-size: 17px;
+        font-weight: 600;
+        color: var(--blue);
+        margin-bottom: 8px;
+      }
+      .block h2 {
+        font-size: clamp(36px, 4.2vw, 64px);
+        letter-spacing: -0.038em;
+        line-height: 1.04;
+        margin-bottom: 14px;
+      }
+      .block .lead {
+        font-size: 19px;
+        line-height: 1.42;
+        letter-spacing: -0.014em;
+        color: var(--soft);
+        margin-bottom: 26px;
+      }
+      .block h3 {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 24px;
+        margin: 44px 0 14px;
+      }
+      .block h3 span {
+        font-size: 15px;
+        font-weight: 400;
+        letter-spacing: -0.011em;
+        color: var(--soft);
+        font-variant-numeric: tabular-nums;
+      }
+      .sheet {
+        background: var(--card);
+        border-radius: var(--round);
+        padding: 14px 24px;
+      }
+      .after {
+        margin-top: 14px;
+      }
+
+      /* step 1: benchmark products, and the table of what they have in common */
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 12px;
+        margin: 16px 0;
+      }
+      .card {
+        position: relative;
+        background: var(--card);
+        border-radius: 20px;
+        padding: 18px;
+        cursor: pointer;
+        user-select: none;
+        transition: box-shadow 0.2s;
+      }
+      .card:hover {
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+      }
+      .card[aria-checked="true"] {
+        box-shadow: 0 0 0 2.5px var(--blue);
+      }
+      .card b {
+        display: block;
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.24;
+        margin: 3px 0 12px;
+      }
+      .card small {
+        display: block;
+        font-size: 13px;
+        color: var(--soft);
+        padding-right: 28px;
+      }
+      .card a {
+        font-size: 14px;
+      }
+      .tick {
+        position: absolute;
+        right: 15px;
+        top: 15px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1.5px var(--line);
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        color: transparent;
+      }
+      .card[aria-checked="true"] .tick {
+        background: var(--blue);
+        box-shadow: none;
+        color: #fff;
+      }
+      .common {
+        overflow-x: auto;
+      }
+      .common table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+      }
+      .common th {
+        font-weight: 400;
+        font-size: 13px;
+        color: var(--soft);
+        padding: 8px 6px;
+        white-space: nowrap;
+      }
+      .common td {
+        padding: 9px 6px;
+        border-top: 1px solid var(--fill);
+        text-align: center;
+      }
+      .common th:first-child,
+      .common td:first-child {
+        text-align: left;
+        padding-left: 0;
+      }
+      .common td:first-child {
+        color: var(--soft);
+      }
+      .common tr.in td:first-child {
+        color: var(--text);
+        font-weight: 500;
+      }
+      .common i,
+      .dots i {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--fill);
+      }
+      .common i.on,
+      .dots i.on {
+        background: var(--blue);
+      }
+      .common .hot {
+        background: var(--blue-tint);
+      }
+
+      /* step 2: the bottle's controls */
+      .flags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      .flag {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--card);
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-size: 14px;
+        color: var(--text);
+      }
+      .flag::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--ok);
+      }
+      .flag.high::before {
+        background: var(--high);
+      }
+      .flag.warn::before {
+        background: none;
+        border: 2.5px solid var(--warn);
+      }
+      .flag.info::before {
+        background: none;
+        border: 1.5px solid var(--mid);
+      }
+      .shelf {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 14px 0;
+      }
+      .shelf .chip {
+        background: var(--card);
+        padding: 10px 16px 10px 13px;
+      }
+      .shelf .chip:hover {
+        background: var(--fill);
+      }
+      .dots {
+        display: inline-flex;
+        gap: 3px;
+      }
+      .dots i {
+        width: 6px;
+        height: 6px;
+      }
+      #zones .zone:first-child {
+        border-top: 0;
+      }
+      .btn.b {
+        background: var(--orange);
+        color: #fff;
+      }
+      .btn.b:hover {
+        background: var(--orange-hover);
+      }
+
+      /* step 3: stability */
+      .verdict {
+        display: flex;
+        gap: 24px;
+        align-items: center;
+        padding: 14px 0 22px;
+      }
+      .verdict .ring {
+        width: 124px;
+        height: 124px;
+      }
+      .verdict .ring div {
+        font-size: 42px;
+      }
+      .verdict h4 {
+        font-size: 28px;
+        margin-bottom: 6px;
+      }
+
+      /* Ask Claude */
+      #ask {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 30;
+        border: 0;
+        border-radius: 999px;
+        padding: 12px 20px;
+        background: var(--text);
+        color: #fff;
+        font-size: 14px;
+        cursor: pointer;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+      }
+      #ask:hover {
+        background: #000;
+      }
+      #chat {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        z-index: 31;
+        width: min(410px, calc(100vw - 28px));
+        max-height: min(660px, calc(100vh - 40px));
+        display: flex;
+        flex-direction: column;
+        background: var(--card);
+        border-radius: 24px;
+        padding: 20px;
+        box-shadow: 0 20px 70px rgba(0, 0, 0, 0.22);
+      }
+      #chat header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      #chat header button {
+        border: 0;
+        background: var(--fill);
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        font-size: 19px;
+        line-height: 1;
+        cursor: pointer;
+        color: var(--soft);
+      }
+      #chat .hint {
+        margin: 6px 0 14px;
+      }
+      #said {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        overflow-y: auto;
+        flex: 1;
+        min-height: 0;
+        margin-bottom: 12px;
+      }
+      .msg {
+        max-width: 90%;
+        padding: 10px 15px;
+        border-radius: 20px;
+        font-size: 15px;
+        line-height: 1.45;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        background: var(--fill);
+        align-self: flex-start;
+      }
+      .msg.user {
+        background: var(--blue);
+        color: #fff;
+        align-self: flex-end;
+      }
+      .msg.error {
+        background: var(--high-tint);
+        color: var(--high);
+      }
+      .msg.wait {
+        color: var(--soft);
+      }
+      #starters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      #chat form {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+        background: var(--bg);
+        border-radius: 20px;
+        padding: 7px 7px 7px 15px;
+      }
+      #chat form:focus-within {
+        box-shadow: 0 0 0 3px var(--focus);
+      }
+      #chat textarea {
+        flex: 1;
+        background: none;
+        border: 0;
+        outline: 0;
+        resize: none;
+        height: 26px;
+        max-height: 150px;
+        padding: 0;
+        margin: 5px 0;
+        font-size: 16px;
+        line-height: 1.5;
+      }
+      #chat #asknote {
+        margin: 12px 0 0;
+        font-size: 13px;
+      }
+
+      /* a short note at the bottom of the screen */
+      #toast {
+        left: 50%;
+        bottom: 28px;
+        transform: translateX(-50%);
+      }
+
+      /* phones and small windows: the bottle docks at the top */
+      @media (max-width: 899px) {
+        #hero {
+          display: block;
+          padding: 84px 22px 0;
+        }
+        #hero h1,
+        #hero h1:first-child {
+          text-align: left;
+          font-size: clamp(42px, 11.5vw, 72px);
+        }
+        #hero .intro {
+          left: 22px;
+          right: 22px;
+          bottom: 22px;
+          max-width: none;
+        }
+        #hero .intro p {
+          font-size: 15px;
+          margin-bottom: 12px;
+        }
+        #backdrop {
+          display: block;
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 42vh;
+          z-index: 5;
+          pointer-events: none;
+          opacity: 0;
+          background: linear-gradient(var(--bg) 84%, rgba(245, 245, 247, 0));
+        }
+        .phase {
+          display: none;
+        }
+        .col {
+          margin: 0;
+          width: auto;
+          padding: 0 18px;
+        }
+        .block {
+          padding: 8vh 0 4vh;
+          scroll-margin-top: 40vh;
+        }
+        .col .block:first-child {
+          padding-top: 46vh;
+          scroll-margin-top: 0;
+        }
+        .row {
+          grid-template-columns: 11px minmax(0, 1fr) 84px 22px;
+        }
+        .row input[type="range"] {
+          grid-column: 1/5;
+          grid-row: 2;
+        }
+        .row .qs {
+          grid-column: 3/5;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav id="bar" aria-label="On this page">
+      <b>Studio</b><a href="#benchmarks">Benchmarks</a><a href="#build">Build</a><a href="#stability">Stability</a>
+    </nav>
+
+    <div id="backdrop"></div>
+    <div id="stage">
+      <div id="mover">
+        <div id="tilt">
+          <svg
+            id="bottle"
+            class="bottle"
+            viewBox="0 0 300 560"
+            role="img"
+            aria-label="The formula as a bottle: oil phase on top, water phase in the middle, cool-down additions at the bottom"
+          ></svg>
+          <div class="phase" data-z="oil">Oil phase<b></b></div>
+          <div class="phase" data-z="water">Water phase<b></b></div>
+          <div class="phase" data-z="cool">Cool-down<b></b></div>
+        </div>
+      </div>
+    </div>
+
+    <section id="hero">
+      <h1>Every<br />formula,</h1>
+      <h1>layer<br />by layer.</h1>
+      <div class="intro">
+        <p>
+          Start from products you admire or from an empty bottle, then shape the formula by hand. Oil on top, water in
+          the middle, cool-down additions at the bottom.
+        </p>
+        <a class="btn pri" href="#benchmarks">Start with a benchmark</a>
+      </div>
+    </section>
+
+    <div class="col">
+      <section class="block" id="benchmarks">
+        <p class="step">Step 1</p>
+        <h2>Choose your benchmarks.</h2>
+        <p class="lead">Tick the products you want to learn from. The table shows which ingredients they share.</p>
+        <label class="find"
+          ><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="7" cy="7" r="5" />
+            <path d="M11 11l4 4" stroke-linecap="round" />
+          </svg>
+          <input
+            id="benchq"
+            type="search"
+            placeholder="Search benchmark products"
+            aria-label="Search benchmark products" /><span id="benchcount"></span
+        ></label>
+        <div class="cards" id="cards"></div>
+        <button class="textbtn" id="benchmore" type="button"></button>
+        <div class="sheet common" id="common"></div>
+        <p class="hint after" id="benchnote"></p>
+      </section>
+
+      <section class="block" id="build">
+        <p class="step">Step 2</p>
+        <h2>Make it yours.</h2>
+        <p class="lead">
+          Ask for a starting formula or build your own. Drag an ingredient onto the bottle, pull a layer out to remove
+          it, and slide to change an amount.
+        </p>
+        <div class="controls">
+          <button class="btn pri" id="suggest" type="button">Suggest a formula</button>
+          <button class="btn" id="fill" type="button">Fill the gaps</button>
+          <button class="btn" id="clear" type="button">Empty the bottle</button>
+          <button class="btn" id="undo" type="button">Undo</button>
+          <div class="seg" role="group" aria-label="Product type">
+            <button type="button" data-ptype="Leave-on">Leave-on</button
+            ><button type="button" data-ptype="Rinse-off">Rinse-off</button>
+          </div>
+        </div>
+        <p class="hint after" id="suggestnote"></p>
+        <div class="flags" id="flags"></div>
+
+        <h3>Ingredient shelf <span id="shelfcount"></span></h3>
+        <label class="find"
+          ><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="7" cy="7" r="5" />
+            <path d="M11 11l4 4" stroke-linecap="round" />
+          </svg>
+          <input id="shelfq" type="search" placeholder="Search by name or what it does" aria-label="Search ingredients"
+        /></label>
+        <div class="shelf" id="shelf"></div>
+        <button class="textbtn" id="shelfmore" type="button"></button>
+        <p class="hint">
+          Drag onto the bottle, or press to add. Blue dots count the ticked benchmarks that contain it.
+        </p>
+
+        <h3>In the bottle <span id="total"></span></h3>
+        <div class="sheet" id="zones"></div>
+        <div class="controls" style="margin-top: 20px">
+          <button class="btn pri" data-send="A" type="button">Send to formula A</button>
+          <button class="btn b" data-send="B" type="button">Send to formula B</button>
+          <button class="btn" id="copy" type="button">Copy as text</button>
+        </div>
+        <p class="hint after">
+          Formulas A and B are on the Formulation page, where you can compare them, see their predicted texture and
+          check each country's rules.
+          <button class="textbtn" id="goform" type="button">Open the Formulation page</button>
+        </p>
+      </section>
+
+      <section class="block" id="stability" style="padding-bottom: 20vh">
+        <p class="step">Step 3</p>
+        <h2>Will it hold?</h2>
+        <p class="lead">
+          A score out of 100 from formulation theory. Each serious risk costs 20 points and each caution costs 7.
+        </p>
+        <div class="sheet">
+          <div class="verdict">
+            <div class="ring">
+              <svg viewBox="0 0 100 100">
+                <circle class="t" cx="50" cy="50" r="45" />
+                <circle
+                  class="v"
+                  id="ringv"
+                  cx="50"
+                  cy="50"
+                  r="45"
+                  stroke-dasharray="282.7"
+                  stroke-dashoffset="282.7"
+                />
+              </svg>
+              <div id="score"></div>
+            </div>
+            <div>
+              <h4 id="risk"></h4>
+              <p class="hint">A prediction, not a test result. Make a real batch and test it.</p>
+            </div>
+          </div>
+          <ul class="chk" id="checks"></ul>
+          <details id="okbox">
+            <summary id="oksum"></summary>
+            <ul class="chk" id="okchecks"></ul>
+          </details>
+        </div>
+      </section>
+    </div>
+
+    <button id="ask" type="button" aria-expanded="false" aria-controls="chat">Ask Claude</button>
+    <aside id="chat" aria-label="Ask Claude" hidden>
+      <header>
+        <h3>Ask Claude</h3>
+        <button type="button" id="chatx" aria-label="Close">×</button>
+      </header>
+      <p class="hint">Claude sees the formula in the bottle: its ingredients, amounts and stability checks.</p>
+      <div id="said"></div>
+      <div id="starters">
+        <button class="btn" type="button">What should I change first?</button
+        ><button class="btn" type="button">How can I make it feel lighter?</button
+        ><button class="btn" type="button">Explain my stability score</button>
+      </div>
+      <form id="askform">
+        <textarea
+          id="q"
+          rows="1"
+          maxlength="2000"
+          placeholder="Ask about this formula"
+          aria-label="Your question"
+        ></textarea
+        ><button class="btn pri" id="asksend" type="submit">Ask</button>
+      </form>
+      <p class="hint" id="asknote"></p>
+    </aside>
+
+    <div id="tip"></div>
+    <div id="toast" role="status"></div>
+
+    <script>
+      window.__DATA__ = /*DATA*/ null;
+    </script>
+    <script>
+      /*SHARED_JS*/
+    </script>
+    <script>
+      (function () {
+        "use strict";
+        const {$, $$, esc, clamp, fmt, INGS, ING, ZONES, PRODUCTS} = FX;
+        const bridge = FX.bridge("studio"),
+          CODES = PRODUCTS.map(p => p.code),
+          plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
+        // ============================================================ the formula in the bottle, kept in this browser between visits
+        // It starts with water only and no benchmark ticked: suggestions are asked for, not imposed.
+        let S,
+          undo = null;
+        try {
+          S = JSON.parse(localStorage.getItem("fx-studio-v3"));
+        } catch (e) {}
+        const readable =
+          S &&
+          S.amounts &&
+          Array.isArray(S.bench) &&
+          S.bench.every(c => CODES.includes(c)) &&
+          Object.keys(S.amounts).every(i => ING[i] && i !== "aqua");
+        if (!readable) S = {amounts: {}, ptype: "Leave-on", bench: []};
+        if (S.ptype !== "Rinse-off") S.ptype = "Leave-on";
+        const save = () => {
+          try {
+            localStorage.setItem("fx-studio-v3", JSON.stringify(S));
+          } catch (e) {}
+        };
+        const items = () => FX.itemsOf(S.amounts);
+        const shared = i => i.products.filter(c => S.bench.includes(c)).length; // how many ticked benchmarks contain it
+
+        // A starting formula from the ticked benchmarks. They list ingredients, not amounts, so levels start at each ingredient's typical use level.
+        function benchmarkStart() {
+          const a = {},
+            rinse = p => /rinse/i.test(p.type),
+            ptype = PRODUCTS.filter(p => S.bench.includes(p.code)).every(rinse) ? "Rinse-off" : "Leave-on";
+          const free = INGS.filter(i => i.id !== "aqua" && FX.allowed(i.id, ptype)),
+            has = cat => Object.keys(a).some(i => ING[i].cat === cat);
+          const next = (cats, any) =>
+            free
+              .filter(i => cats.includes(i.cat) && a[i.id] == null && (any || shared(i) > 0))
+              .sort((x, y) => shared(y) - shared(x) || y.products.length - x.products.length);
+          const addFirst = cat => {
+            const i = next([cat], true)[0];
+            if (i) a[i.id] = i.typ;
+          };
+          // 1. everything found in more than half of them
+          free
+            .filter(i => shared(i) * 2 > S.bench.length)
+            .forEach(i => {
+              a[i.id] = i.typ;
+            });
+          if (a.cetstear != null && a.cetearyl != null) delete a.cetstear; // the same material twice
+          // 2. a workable emulsion: at least 10% oils, taking the most common ones first, and an emulsifier
+          for (const i of next(["Emollient", "Butter"])) {
+            if (FX.sum(FX.itemsOf(a).filter(FX.isOil)) >= 10) break;
+            a[i.id] = i.typ;
+          }
+          if (!has("Emulsifier")) addFirst("Emulsifier");
+          // 3. a preservative that the product type allows, and an antioxidant when an oil can go rancid
+          if (!has("Preservative")) addFirst("Preservative");
+          if (!has("Antioxidant") && Object.keys(a).some(i => ING[i].unsaturated)) addFirst("Antioxidant");
+          FX.emulsifierLevels(a);
+          return {amounts: a, ptype};
+        }
+
+        // ============================================================ the bottle: glides to its dock as you scroll, leans to the cursor, and pours
+        const bottle = $("#bottle"),
+          phases = Object.fromEntries($$(".phase").map(e => [e.dataset.z, e]));
+        bottle.innerHTML = FX.bottleSVG("S", '<path id="air" fill="#fff" pointer-events="none"/>');
+        const liquid = FX.layers(bottle),
+          poured = $("[data-layers]", bottle);
+        let hot = null,
+          awake = false,
+          last = 0,
+          dock = 0,
+          leanX = 0,
+          leanY = 0,
+          mx = 0,
+          my = 0,
+          slosh = 0,
+          wave = 0;
+        const wake = () => {
+          if (!awake) {
+            awake = true;
+            last = performance.now();
+            requestAnimationFrame(frame);
+          }
+        };
+        const light = ids => {
+          hot = ids;
+          wake();
+        };
+        function frame(now) {
+          // easing follows the clock, so it runs at the same speed on slow and fast screens
+          const dt = Math.min(0.5, (now - last) / 1000) * 60,
+            ease = r => (FX.reduced ? 1 : 1 - Math.pow(1 - r, dt)),
+            goal = clamp(scrollY / (innerHeight * 0.6), 0, 1),
+            wide = innerWidth >= 900;
+          last = now;
+          dock += (goal - dock) * ease(0.12);
+          const e = dock * dock * (3 - 2 * dock),
+            before = leanX;
+          $("#mover").style.transform = wide
+            ? `translateX(${(-0.22 * innerWidth * e).toFixed(1)}px) scale(${(1 - 0.06 * e).toFixed(3)})`
+            : `translateY(${((0.09 - 0.35 * e) * innerHeight).toFixed(1)}px) scale(${(0.66 - 0.24 * e).toFixed(3)})`;
+          $("#backdrop").style.opacity = e;
+          leanX += (mx - leanX) * ease(0.07);
+          leanY += (my - leanY) * ease(0.07);
+          if (!FX.reduced)
+            $("#tilt").style.transform =
+              `rotateY(${(leanX * 14).toFixed(2)}deg) rotateX(${(-leanY * 8).toFixed(2)}deg)`;
+          slosh = clamp(slosh + ((leanX - before) * -900 - slosh) * 0.08, -14, 14);
+          wave -= wave * ease(0.035);
+          const {moving, zones} = liquid.step(ease(0.14), hot);
+          for (const [z, el] of Object.entries(phases)) {
+            const b = zones[z];
+            el.style.opacity = b && wide ? e : 0;
+            if (b) {
+              el.style.top = ((b[0] + b[1]) / 11.2).toFixed(2) + "%";
+              el.style.setProperty(
+                "--h",
+                Math.max(8, ((b[1] - b[0]) / 560) * bottle.clientHeight - 6).toFixed(0) + "px",
+              );
+            }
+          }
+          let air = "M40,100 L260,100"; // the surface of the liquid
+          for (let n = 12; n >= 0; n--)
+            air += ` L${60 + n * 15},${(FX.TOP + 3 + ((n - 6) / 6) * slosh + wave * (Math.sin(now * 0.0022 + n * 0.7) * 0.6 + Math.sin(now * 0.0037 + n * 1.3) * 0.4)).toFixed(2)}`;
+          $("#air").setAttribute("d", air + " Z");
+          awake =
+            moving ||
+            Math.abs(goal - dock) > 0.001 ||
+            Math.abs(mx - leanX) + Math.abs(my - leanY) > 0.001 ||
+            Math.abs(slosh) > 0.05 ||
+            wave > 0.05;
+          if (awake) requestAnimationFrame(frame);
+        }
+        addEventListener(
+          "pointermove",
+          e => {
+            mx = e.clientX / innerWidth - 0.5;
+            my = e.clientY / innerHeight - 0.5;
+            wake();
+          },
+          {passive: true},
+        );
+        addEventListener("resize", wake);
+        function pour() {
+          liquid.aim(items());
+          if (!FX.reduced) wave = Math.min(14, wave + 5);
+          wake();
+        }
+
+        // ============================================================ step 1: search, tick, and the table grows with each tick
+        const LONG = 9,
+          SHELF = 18,
+          everything = {cards: false, shelf: false}; // longer lists are cut short until you search or ask for all of it
+        const tipFor = i =>
+          FX.ingredientTip(
+            i,
+            i.id === "aqua" ? items()[0].pct : S.amounts[i.id],
+            S.bench.length ? ` In ${shared(i)} of ${plural(S.bench.length, "ticked benchmark")}.` : "",
+          );
+        function buildCards() {
+          const text = $("#benchq").value.trim().toLowerCase(),
+            ticked = p => S.bench.includes(p.code);
+          let found = PRODUCTS.filter(p => ticked(p) || (p.name + " " + p.type).toLowerCase().includes(text));
+          const cut = !text && !everything.cards && found.length > LONG;
+          if (cut) found = [...found.filter(ticked), ...found.filter(p => !ticked(p))].slice(0, LONG);
+          $("#cards").innerHTML =
+            found
+              .map(
+                p => `<div class="card" role="checkbox" tabindex="0" aria-checked="${ticked(p)}" data-code="${esc(p.code)}"><span class="tick">✓</span>
+    <small>${esc(p.type)}</small><b>${esc(p.name)}</b><a href="${esc(p.url)}" target="_blank" rel="noopener">Ingredient list</a></div>`,
+              )
+              .join("") || `<p class="hint">No product matches “${esc(text)}”.</p>`;
+          $("#benchmore").hidden = !cut;
+          $("#benchmore").textContent = `Show all ${PRODUCTS.length} products`;
+          $$(".card").forEach(c => {
+            const code = c.dataset.code,
+              tick = () => {
+                S.bench = S.bench.includes(code) ? S.bench.filter(x => x !== code) : [...S.bench, code];
+                buildCommon();
+                buildShelf();
+                refresh();
+              };
+            c.addEventListener("click", e => {
+              if (!e.target.closest("a")) tick();
+            });
+            c.addEventListener("keydown", e => {
+              if (e.key === " " || e.key === "Enter") {
+                e.preventDefault();
+                tick();
+              }
+            });
+            c.addEventListener("pointerenter", () => {
+              light(new Set(INGS.filter(i => i.products.includes(code)).map(i => i.id)));
+              $$(`#common [data-code="${code}"]`).forEach(x => x.classList.add("hot"));
+            });
+            c.addEventListener("pointerleave", () => {
+              light(null);
+              $$("#common .hot").forEach(x => x.classList.remove("hot"));
+            });
+          });
+        }
+        function buildCommon() {
+          $$(".card").forEach(c => c.setAttribute("aria-checked", S.bench.includes(c.dataset.code)));
+          $("#benchcount").textContent = S.bench.length ? `${S.bench.length} ticked` : "";
+          const picked = S.bench.map(c => PRODUCTS.find(p => p.code === c));
+          $("#common").hidden = !picked.length;
+          $("#benchnote").textContent = picked.length
+            ? "Bold ingredients are in the bottle now. “Suggest a formula” in the next step keeps every ingredient found in more than half of the ticked products, then tops up the oils with the next most common ones."
+            : "Nothing ticked yet. You can also skip this step and build your own formula below.";
+          const rows = INGS.filter(i => shared(i) > 0).sort(
+            (a, b) => shared(b) - shared(a) || b.products.length - a.products.length,
+          );
+          $("#common").innerHTML =
+            `<table><tr><th>Ingredient</th>${picked.map(p => `<th data-code="${esc(p.code)}" title="${esc(p.name)}">${esc(p.name.split(/\s+/)[0])}</th>`).join("")}<th>Found in</th></tr>${rows
+              .map(
+                i =>
+                  `<tr data-id="${i.id}"><td>${esc(i.short)}</td>${picked.map(p => `<td data-code="${esc(p.code)}"><i class="${i.products.includes(p.code) ? "on" : ""}"></i></td>`).join("")}<td>${shared(i)} of ${picked.length}</td></tr>`,
+              )
+              .join("")}</table>`;
+          $$("#common tr[data-id]").forEach(tr => {
+            tr.addEventListener("pointerenter", () => light(new Set([tr.dataset.id])));
+            tr.addEventListener("pointerleave", () => light(null));
+          });
+        }
+
+        // ============================================================ step 2: the shelf, and what is in the bottle
+        function buildShelf() {
+          const text = $("#shelfq").value.trim().toLowerCase(),
+            left = INGS.filter(i => i.id !== "aqua" && S.amounts[i.id] == null);
+          let found = left
+            .filter(i => [i.short, i.inci, i.func, i.cat, ...i.roles].join(" ").toLowerCase().includes(text))
+            .sort((a, b) => shared(b) - shared(a));
+          const cut = !text && !everything.shelf && found.length > SHELF;
+          if (cut) found = found.slice(0, SHELF);
+          $("#shelfcount").textContent = text ? `${found.length} of ${left.length}` : left.length;
+          const dots = i =>
+            S.bench.length
+              ? `<span class="dots">${S.bench.map((c, n) => `<i class="${n < shared(i) ? "on" : ""}"></i>`).join("")}</span>`
+              : "";
+          $("#shelf").innerHTML =
+            found
+              .map(
+                i =>
+                  `<div class="chip" role="button" tabindex="0" data-id="${i.id}" aria-label="Add ${esc(i.short)} to the bottle">${FX.sw(i)}${esc(i.short)}${dots(i)}</div>`,
+              )
+              .join("") ||
+            `<p class="hint">${left.length ? `No ingredient matches “${esc(text)}”.` : "Every ingredient is in the bottle."}</p>`;
+          $("#shelfmore").hidden = !cut;
+          $("#shelfmore").textContent = `Show all ${left.length} ingredients`;
+          $$("#shelf .chip").forEach(c => {
+            c.addEventListener("pointerdown", e => pickUp(e, ING[c.dataset.id], "add", c));
+            c.addEventListener("keydown", e => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                add(c.dataset.id);
+              }
+            });
+            FX.tip.on(c, () => tipFor(ING[c.dataset.id]));
+          });
+        }
+        function buildRows() {
+          $("#zones").innerHTML = FX.phasesHTML(items(), "the bottle", "Nothing here yet.");
+          FX.wireRows($("#zones"), {
+            set: (id, v) => {
+              S.amounts[id] = v;
+              pour();
+              refresh();
+            },
+            remove,
+            hover: id => light(id ? new Set([id]) : null),
+          });
+        }
+        let stability = {checks: [], score: null};
+        function refresh() {
+          const it = items(),
+            w = it[0].pct,
+            empty = it.length === 1;
+          FX.markRows($("#zones"), it);
+          for (const z of Object.keys(ZONES)) $("b", phases[z]).textContent = $(`[data-total="${z}"]`).textContent;
+          $("#total").textContent = w < 0 ? `${fmt(100 - w)}%, over 100` : "100%";
+          $("#total").style.color = w < 0 ? "var(--high)" : "";
+          $$("#common tr[data-id]").forEach(tr =>
+            tr.classList.toggle("in", tr.dataset.id === "aqua" || S.amounts[tr.dataset.id] != null),
+          );
+          // The bottle has no target pH to set. The range in which every ingredient works is shown instead.
+          stability = FX.analyse(it, S.ptype, null, true);
+          const {checks, score} = stability,
+            {bad, ok} = FX.sortChecks(checks),
+            flags = bad.filter(c => c.l !== "info"),
+            win = FX.phWindowText(FX.phWindow(it));
+          $("#flags").innerHTML =
+            (empty
+              ? ""
+              : flags
+                  .map(c => `<a class="flag ${c.l}" href="#stability" title="${esc(c.d)}">${esc(c.t)}</a>`)
+                  .join("") || `<a class="flag" href="#stability">No risks flagged</a>`) +
+            (win ? `<span class="flag info">${win}</span>` : "");
+          $("#suggestnote").textContent = S.bench.length
+            ? `“Suggest a formula” uses your ${plural(S.bench.length, "ticked product")}. “Fill the gaps” keeps what is in the bottle and adds what is missing.`
+            : "With no product ticked, “Suggest a formula” gives a basic cream close to the published ones, so its texture can be predicted later.";
+          $("#fill").disabled = $("#clear").disabled = empty;
+          $("#undo").disabled = !undo;
+          $("#checks").innerHTML =
+            bad.map(FX.checkHTML).join("") || `<li><b>No risks flagged</b>Every theory check passes.</li>`;
+          $("#okchecks").innerHTML = ok.map(FX.checkHTML).join("");
+          $("#oksum").textContent = `Passed checks (${ok.length})`;
+          $("#okbox").hidden = !ok.length;
+          const illegal = checks.some(c => c.rule); // a legal conflict outranks a good stability score
+          $("#score").textContent = score ?? "–";
+          $("#risk").textContent = illegal
+            ? "Breaks a rule on file"
+            : score == null
+              ? "Nothing to score yet"
+              : FX.riskWord(score);
+          $("#ringv").style.strokeDashoffset = 282.7 * (1 - (score || 0) / 100);
+          $("#ringv").style.stroke = illegal ? "var(--high)" : FX.riskColour(score);
+          $$("[data-ptype]").forEach(b => b.setAttribute("aria-pressed", b.dataset.ptype === S.ptype));
+          save();
+        }
+        function rebuild() {
+          buildCommon();
+          buildShelf();
+          buildRows();
+          pour();
+          refresh();
+        }
+        function say(message) {
+          const t = $("#toast");
+          t.textContent = message;
+          t.classList.add("on");
+          clearTimeout(say.timer);
+          say.timer = setTimeout(() => t.classList.remove("on"), 3200);
+        }
+        function add(id) {
+          if (S.amounts[id] != null) return;
+          S.amounts[id] = ING[id].typ ?? 1;
+          rebuild();
+          FX.flash($("#zones"), id);
+          say(`${ING[id].short} poured into the ${ZONES[ING[id].zone].toLowerCase()}`);
+        }
+        function remove(id) {
+          if (S.amounts[id] == null) return;
+          delete S.amounts[id];
+          hot = null;
+          rebuild();
+          say(`${ING[id].short} removed`);
+        }
+
+        // ---- the ways to change the whole bottle at once; each can be undone
+        function replace(state, message) {
+          undo = JSON.stringify(S);
+          S = {...S, ...state};
+          hot = null;
+          rebuild();
+          say(message);
+        }
+        $("#suggest").addEventListener("click", () => {
+          if (S.bench.length)
+            return replace(benchmarkStart(), `Starting formula from ${plural(S.bench.length, "benchmark")}`);
+          const amounts = {};
+          FX.suggest(amounts, S.ptype);
+          replace({amounts}, "A basic cream to start from");
+        });
+        $("#fill").addEventListener("click", () => {
+          const amounts = {...S.amounts},
+            change = FX.complete(amounts, S.ptype);
+          if (change) replace({amounts}, change);
+          else say("Nothing is missing. The bottle has every part of a basic emulsion.");
+        });
+        $("#clear").addEventListener("click", () =>
+          replace({amounts: {}}, "Bottle emptied. Press Undo to bring it back."),
+        );
+        $("#undo").addEventListener("click", () => replace(JSON.parse(undo), "Undone"));
+        $$("[data-ptype]").forEach(b =>
+          b.addEventListener("click", () => {
+            S.ptype = b.dataset.ptype;
+            refresh();
+          }),
+        );
+
+        // ---- drag and drop: a chip from the shelf onto the bottle, or a layer out of the bottle to remove it
+        function pickUp(e, i, mode, source) {
+          const inside = ev => {
+            const r = bottle.getBoundingClientRect(),
+              m = 24;
+            return (
+              ev.clientX > r.left - m && ev.clientX < r.right + m && ev.clientY > r.top - m && ev.clientY < r.bottom + m
+            );
+          };
+          FX.drag(e, i, source, {
+            start: () => document.body.classList.add(mode),
+            move: ev => {
+              const over = inside(ev);
+              document.body.classList.toggle("over", over);
+              document.body.classList.toggle("out", mode === "remove" && !over);
+            },
+            drop: (ev, moved) => {
+              document.body.classList.remove(mode);
+              const over = inside(ev);
+              if (mode === "add") {
+                if (!moved || over) add(i.id);
+              } else if (moved && !over) remove(i.id);
+              else if (!moved) {
+                $(`#zones .row[data-id="${i.id}"]`).scrollIntoView({behavior: "smooth", block: "center"});
+                FX.flash($("#zones"), i.id);
+              }
+            },
+          });
+        }
+        const layerAt = e => ING[e.target.dataset && e.target.dataset.id];
+        poured.addEventListener("pointerdown", e => {
+          const i = layerAt(e);
+          if (i && i.id !== "aqua") pickUp(e, i, "remove", e.target);
+        });
+        poured.addEventListener("pointermove", e => {
+          const i = layerAt(e);
+          if (i && !document.body.classList.contains("dragging")) {
+            FX.tip.show(tipFor(i), e);
+            light(new Set([i.id]));
+          }
+        });
+        poured.addEventListener("pointerleave", () => {
+          FX.tip.hide();
+          light(null);
+        });
+
+        $("#benchq").addEventListener("input", buildCards);
+        $("#shelfq").addEventListener("input", buildShelf);
+        $("#benchmore").addEventListener("click", () => {
+          everything.cards = true;
+          buildCards();
+        });
+        $("#shelfmore").addEventListener("click", () => {
+          everything.shelf = true;
+          buildShelf();
+        });
+
+        // ============================================================ to the Formulation page, or to the clipboard
+        function formulaText() {
+          const it = items(),
+            lines = [`${S.ptype} product`];
+          for (const [z, label] of Object.entries(ZONES)) {
+            const rows = it.filter(i => i.zone === z && i.pct > 0);
+            if (rows.length) lines.push("", label, ...rows.map(i => `${i.inci}\t${fmt(i.pct)}%`));
+          }
+          return lines.join("\n");
+        }
+        $("#copy").addEventListener("click", async () => {
+          const text = formulaText();
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch (e) {
+            const t = document.createElement("textarea");
+            t.value = text;
+            document.body.appendChild(t);
+            t.select();
+            document.execCommand("copy");
+            t.remove();
+          }
+          say("Copied. Paste it into Excel or a message.");
+        });
+        $$("[data-send]").forEach(b =>
+          b.addEventListener("click", () => {
+            if (!Object.keys(S.amounts).length) return say("The bottle holds only water. Add ingredients first.");
+            if (items()[0].pct < 0) return say("The formula is over 100%. Reduce some amounts first.");
+            const slot = b.dataset.send;
+            say(
+              bridge.send("send", {slot, formula: {amounts: S.amounts, ptype: S.ptype}})
+                ? `Sending to formula ${slot}…`
+                : "Could not reach the app. Reload the page and try again.",
+            );
+          }),
+        );
+        $("#goform").addEventListener("click", () => {
+          if (!bridge.go("formulation")) say("Use “Formulation” in the menu at the top of the page.");
+        });
+
+        // ============================================================ Ask Claude: views/studio.py passes the question on, so the key stays on the server
+        let waiting = null,
+          chat = [],
+          connected = false,
+          lastAck = null;
+        function openChat(open) {
+          $("#chat").hidden = !open;
+          $("#ask").hidden = open;
+          $("#ask").setAttribute("aria-expanded", open);
+          if (open) {
+            showChat();
+            $("#q").focus();
+          }
+        }
+        function showChat() {
+          if (waiting && chat.some(m => m.q === waiting.q)) waiting = null;
+          const all = waiting
+            ? [...chat, {role: "user", text: waiting.text}, {role: "wait", text: "Claude is thinking…"}]
+            : chat;
+          $("#said").innerHTML = all.map(m => `<div class="msg ${m.role}">${esc(m.text)}</div>`).join("");
+          $("#said").scrollTop = 1e6;
+          $("#starters").hidden = all.length > 0;
+          $("#asksend").disabled = !!waiting;
+          $("#asknote").textContent = connected
+            ? "Claude's answers are guidance, not a substitute for stability, safety and challenge testing."
+            : "Claude is not connected yet. Add ANTHROPIC_API_KEY to the app's secrets, or enter your own key with the Ask Claude button on another page.";
+        }
+        function ask(text) {
+          text = text.trim();
+          if (!text || waiting) return;
+          const context = [
+            formulaText(),
+            S.bench.length
+              ? `Benchmarks ticked: ${PRODUCTS.filter(p => S.bench.includes(p.code))
+                  .map(p => p.name)
+                  .join("; ")}`
+              : "",
+            `Stability score (theory): ${stability.score ?? "n/a"}/100\n` +
+              stability.checks.map(c => `[${c.l}] ${c.t}: ${c.d}`).join("\n"),
+          ]
+            .filter(Boolean)
+            .join("\n\n");
+          waiting = {q: Date.now() + "", text};
+          if (!bridge.send("ask", {q: waiting.q, question: text, context})) {
+            waiting = null;
+            return say("Could not reach the app. Reload the page and try again.");
+          }
+          $("#q").value = "";
+          $("#q").style.height = "";
+          showChat();
+        }
+        $("#ask").addEventListener("click", () => openChat(true));
+        $("#chatx").addEventListener("click", () => openChat(false));
+        addEventListener("keydown", e => {
+          if (e.key === "Escape" && !$("#chat").hidden) openChat(false);
+        });
+        $("#askform").addEventListener("submit", e => {
+          e.preventDefault();
+          ask($("#q").value);
+        });
+        $("#q").addEventListener("keydown", e => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            ask($("#q").value);
+          }
+        });
+        $("#q").addEventListener("input", e => {
+          e.target.style.height = "";
+          e.target.style.height = Math.min(150, e.target.scrollHeight) + "px";
+        });
+        $$("#starters button").forEach(b => b.addEventListener("click", () => ask(b.textContent)));
+        bridge.onUpdate = (data, first) => {
+          const {chat: said = [], claude = false, ack = null} = data || {};
+          chat = said;
+          connected = claude;
+          showChat();
+          if (ack && ack.id !== lastAck) {
+            lastAck = ack.id;
+            if (!first) say(ack.msg);
+          }
+        };
+
+        // ============================================================ the menu follows the scroll
+        const links = $$("#bar a");
+        function onScroll() {
+          $("#bar").classList.toggle("solid", scrollY > 40);
+          const now = links
+            .map(a => $(a.getAttribute("href")))
+            .filter(s => s.getBoundingClientRect().top < innerHeight * 0.5)
+            .pop();
+          links.forEach(a => a.classList.toggle("on", !!now && a.getAttribute("href") === "#" + now.id));
+          wake();
+        }
+        addEventListener("scroll", onScroll, {passive: true});
+
+        buildCards();
+        rebuild();
+        showChat();
+        onScroll();
+        bridge.start();
+      })();
+    </script>
+  </body>
+</html>

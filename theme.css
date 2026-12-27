@@ -1,0 +1,35 @@
+/* The look of the whole site, in one place: colours, type and shapes.
+   Every page reads these names, so a change here changes the Streamlit pages and the interactive pages together.
+   (.streamlit/config.toml holds the few colours that Streamlit's own widgets need.) */
+@import url("https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap");
+:root {
+  --bg: #f5f5f7; /* page */
+  --card: #ffffff; /* cards */
+  --text: #1d1d1f;
+  --soft: #6e6e73; /* second half of a headline, captions */
+  --on-tint: #55555a; /* captions on a tinted panel */
+  --mid: #86868b; /* quiet marks */
+  --line: #d2d2d7; /* hairlines and outlines */
+  --fill: #e8e8ed; /* grey buttons and tracks */
+  --fill-hover: #dedee4;
+
+  --blue: #0071e3; /* actions, and formula A */
+  --blue-hover: #0077ed;
+  --blue-soft: #9ccbf8;
+  --blue-tint: #e9f3fd;
+  --link: #0066cc;
+  --focus: rgba(0, 113, 227, 0.4);
+  --orange: #d14600; /* formula B */
+  --orange-hover: #dd4f05;
+  --orange-soft: #f0b796;
+  --orange-tint: #fcefe7;
+
+  --ok: #248a3d; /* status: fine, careful, serious */
+  --warn: #f0a000;
+  --high: #d70015;
+  --high-tint: #fdecee;
+
+  --font:
+    "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", system-ui, sans-serif;
+  --round: 28px; /* corners of the large cards */
+}

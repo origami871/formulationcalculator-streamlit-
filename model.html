@@ -1,0 +1,1338 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How the machine learning works</title>
+    <style>
+      /*THEME*/
+    </style>
+    <style>
+      /*SHARED_CSS*/
+    </style>
+    <style>
+      /* The Machine learning page. Every number on it is worked out from the data that Python sends, and every claim links to its source. */
+      body {
+        background: var(--bg);
+        overflow-x: hidden;
+      }
+      .wide {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+      section {
+        padding: 72px 0;
+        scroll-margin-top: 20px;
+      }
+      h1 {
+        font-size: clamp(38px, 4.3vw, 66px);
+        letter-spacing: -0.04em;
+        line-height: 1.05;
+      }
+      h1 span {
+        display: block;
+      }
+      h2 {
+        font-size: clamp(34px, 4.4vw, 60px);
+        letter-spacing: -0.038em;
+        line-height: 1.06;
+        max-width: 22ch;
+        text-wrap: balance;
+      }
+      h1 span,
+      h2 span {
+        color: var(--soft);
+      }
+      h3 {
+        font-size: 24px;
+      }
+      .lead {
+        font-size: 20px;
+        line-height: 1.45;
+        letter-spacing: -0.016em;
+        color: var(--soft);
+        max-width: 44em;
+        margin: 20px 0 34px;
+      }
+      .card {
+        background: var(--card);
+        border-radius: var(--round);
+        padding: 32px;
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        align-items: stretch;
+      }
+      .small {
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--soft);
+        margin-top: 18px;
+        max-width: 60em;
+      }
+
+      /* the menu of this page */
+      #bar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        height: 52px;
+        background: rgba(245, 245, 247, 0.82);
+        backdrop-filter: saturate(180%) blur(20px);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+      }
+      #bar .wide {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        gap: 26px;
+      }
+      #bar b {
+        font-size: 21px;
+        font-weight: 600;
+        letter-spacing: -0.024em;
+        margin-right: auto;
+        white-space: nowrap;
+      }
+      #bar a {
+        font-size: 14px;
+        color: var(--soft);
+      }
+      #bar a:hover,
+      #bar a.on {
+        color: var(--text);
+        text-decoration: none;
+      }
+      #bar .btn {
+        padding: 6px 14px;
+        font-size: 13px;
+      }
+
+      /* the model at work */
+      .demo {
+        display: grid;
+        grid-template-columns: 1.05fr 1fr;
+        padding: 0;
+        overflow: hidden;
+      }
+      .see {
+        background: var(--blue-tint);
+        padding: 36px 40px 26px;
+        display: flex;
+        flex-direction: column;
+      }
+      .word {
+        font-size: clamp(52px, 6vw, 84px);
+        font-weight: 600;
+        letter-spacing: -0.05em;
+        line-height: 1;
+      }
+      .see p {
+        font-size: 17px;
+        color: var(--on-tint);
+        margin-top: 8px;
+      }
+      .see .cream {
+        margin: auto auto 0;
+        max-width: 460px;
+      }
+      .set {
+        padding: 36px 40px;
+      }
+      .knob {
+        padding: 12px 0;
+      }
+      .knob label {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        font-size: 17px;
+        font-weight: 500;
+      }
+      .knob output {
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+      }
+      .knob small {
+        display: flex;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--soft);
+        font-variant-numeric: tabular-nums;
+      }
+      .reads {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 9px 16px;
+        align-items: center;
+        border-top: 1px solid var(--line);
+        margin-top: 16px;
+        padding-top: 18px;
+        font-size: 15px;
+      }
+      .reads b {
+        font-weight: 600;
+        text-align: right;
+      }
+      .reads small {
+        font-weight: 400;
+        color: var(--soft);
+        font-size: 13px;
+      }
+      .seg {
+        margin-bottom: 10px;
+      }
+
+      /* the 19 creams */
+      .figures {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        border-top: 1px solid var(--line);
+        margin: 0 0 34px;
+      }
+      .figures div {
+        padding: 22px 16px 0 0;
+        font-size: 16px;
+        color: var(--soft);
+        line-height: 1.35;
+      }
+      .figures b {
+        display: block;
+        font-size: clamp(48px, 6vw, 80px);
+        font-weight: 600;
+        letter-spacing: -0.05em;
+        line-height: 1.05;
+        color: var(--text);
+      }
+      #strip {
+        display: flex;
+        gap: 4px;
+        height: 430px;
+        padding: 26px 24px 24px;
+        background: var(--blue-tint);
+      }
+      .film {
+        flex: 1 1 0;
+        min-width: 0;
+        border: 0;
+        padding: 0;
+        background: none;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        overflow: hidden;
+        transition: flex-grow 0.45s cubic-bezier(0.3, 0.8, 0.3, 1);
+      }
+      .film .cream {
+        flex: none;
+        margin-top: auto;
+        width: 100%;
+        min-width: 40px;
+        max-width: 190px;
+      }
+      .plinth {
+        flex: none;
+        width: 100%;
+        border-radius: 10px;
+        background: var(--card);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding-bottom: 6px;
+        font-size: 12px;
+        line-height: 1.3;
+        color: var(--soft);
+        transition: background 0.3s;
+      }
+      .film dl {
+        display: none;
+        margin: 0;
+        width: 226px;
+        font-size: 15px;
+        grid-template-columns: 1fr auto;
+        gap: 3px 12px;
+        text-align: left;
+      }
+      .film dt {
+        color: var(--soft);
+      }
+      .film dd {
+        margin: 0;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .film .top {
+        grid-column: 1/3;
+        display: flex;
+        justify-content: space-between;
+        font-size: 21px;
+        font-weight: 600;
+        letter-spacing: -0.022em;
+        margin-bottom: 4px;
+      }
+      .film.on {
+        flex-grow: 5.5;
+      }
+      .film.on dl {
+        display: grid;
+      }
+      .film.on .plinth {
+        background: var(--blue);
+        color: #fff;
+      }
+
+      /* the pattern: a sum, and what moves it most */
+      .sum {
+        display: grid;
+        grid-template-columns: auto minmax(90px, 1fr) auto;
+        gap: 14px 18px;
+        align-items: center;
+        margin-top: 18px;
+        font-size: 16px;
+      }
+      .sum small {
+        display: block;
+        font-size: 13px;
+        color: var(--soft);
+        font-variant-numeric: tabular-nums;
+      }
+      .sum b {
+        font-weight: 600;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .track {
+        position: relative;
+        height: 26px;
+      }
+      .track::before {
+        content: "";
+        position: absolute;
+        left: var(--zero);
+        top: -7px;
+        bottom: -7px;
+        width: 1px;
+        background: var(--line);
+      }
+      .track i {
+        position: absolute;
+        top: 4px;
+        height: 18px;
+        min-width: 2px;
+        border-radius: 4px;
+        background: var(--blue);
+        transition:
+          left 0.35s,
+          width 0.35s;
+      }
+      .track i.minus {
+        background: var(--mid);
+      }
+      .track i.total {
+        background: var(--text);
+      }
+      .sum .last {
+        border-top: 1px solid var(--line);
+        grid-column: 1/4;
+        margin-top: 2px;
+      }
+
+      .takeaway {
+        margin-top: 26px;
+        font-size: 24px;
+        font-weight: 600;
+        letter-spacing: -0.026em;
+        line-height: 1.2;
+      }
+      .steps {
+        list-style: none;
+        counter-reset: n;
+        margin: 20px 0 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 28px;
+        border-top: 1px solid var(--line);
+      }
+      .steps li {
+        counter-increment: n;
+        padding-top: 18px;
+        font-size: 16px;
+        line-height: 1.45;
+        color: var(--soft);
+      }
+      .steps li::before {
+        content: counter(n);
+        display: block;
+        font-size: 14px;
+        margin-bottom: 22px;
+      }
+      .steps b {
+        display: block;
+        color: var(--text);
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin-bottom: 4px;
+      }
+
+      /* the probe */
+      .probe {
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 20px;
+      }
+      .read {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: 0;
+        background: none;
+        border-top: 1px solid var(--line);
+        padding: 17px 0;
+        cursor: pointer;
+        color: var(--soft);
+        font-size: 16px;
+        line-height: 1.42;
+      }
+      .read:first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+      .read b {
+        display: block;
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.024em;
+        color: var(--soft);
+        transition: color 0.2s;
+      }
+      .read[aria-pressed="true"] b {
+        color: var(--blue);
+      }
+      #curve {
+        width: 100%;
+        display: block;
+      }
+      #curve text {
+        font-size: 14px;
+        fill: var(--soft);
+      }
+      #curve [data-part] {
+        opacity: 0.16;
+        transition: opacity 0.3s;
+      }
+      #curve [data-part].on {
+        opacity: 1;
+      }
+
+      /* the test */
+      .test {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 20px;
+      }
+      #plot {
+        width: 100%;
+        display: block;
+        overflow: visible;
+      }
+      #plot text {
+        font-size: 13px;
+        fill: var(--soft);
+        font-variant-numeric: tabular-nums;
+      }
+      #plot .dot {
+        fill: var(--blue);
+        stroke: #fff;
+        stroke-width: 2;
+        cursor: pointer;
+        transition: cy 0.6s cubic-bezier(0.3, 0.8, 0.3, 1);
+      }
+      #plot .dot:hover,
+      #plot .dot:focus {
+        fill: var(--text);
+        outline: 0;
+      }
+      #plot .worst {
+        fill: var(--text);
+        transition: transform 0.6s cubic-bezier(0.3, 0.8, 0.3, 1);
+      }
+      .score {
+        font-size: clamp(64px, 8vw, 112px);
+        font-weight: 600;
+        letter-spacing: -0.055em;
+        line-height: 1;
+      }
+      .result {
+        display: flex;
+        flex-direction: column;
+      }
+      .result p {
+        color: var(--soft);
+        font-size: 17px;
+        line-height: 1.45;
+      }
+      .result p + p {
+        margin-top: 14px;
+      }
+      .result .controls {
+        margin-bottom: 26px;
+      }
+      .hit {
+        margin-top: 20px;
+        display: grid;
+        grid-template-columns: auto auto 1fr;
+        gap: 12px 48px;
+        align-items: center;
+      }
+      .hit b {
+        display: block;
+        font-size: 44px;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        line-height: 1.1;
+      }
+      .hit small {
+        font-size: 14px;
+        color: var(--soft);
+      }
+      .hit p {
+        color: var(--soft);
+        font-size: 17px;
+        line-height: 1.45;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+        font-variant-numeric: tabular-nums;
+      }
+      th {
+        font-weight: 400;
+        font-size: 13px;
+        color: var(--soft);
+      }
+      th,
+      td {
+        padding: 9px 8px;
+        text-align: right;
+      }
+      th:first-child,
+      td:first-child,
+      th:nth-child(2),
+      td:nth-child(2) {
+        text-align: left;
+      }
+      td {
+        border-top: 1px solid var(--fill);
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+
+      /* from the probe to skin */
+      .claims {
+        list-style: none;
+        margin: 12px 0 0;
+        padding: 0;
+      }
+      .claims li {
+        border-top: 1px solid var(--line);
+        padding: 18px 0;
+        font-size: 16px;
+        line-height: 1.45;
+        color: var(--soft);
+      }
+      .claims b {
+        display: block;
+        color: var(--text);
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin-bottom: 3px;
+      }
+
+      /* the end: limits on black, then sources */
+      #limits {
+        background: #000;
+        color: #f5f5f7;
+        padding-bottom: 0;
+        margin-top: 40px;
+        overflow: hidden;
+      }
+      #limits h2 span,
+      #limits .lead {
+        color: #86868b;
+      }
+      #limits a {
+        color: #2997ff;
+      }
+      #limits ol {
+        list-style: none;
+        counter-reset: n;
+        margin: 0;
+        padding: 0;
+      }
+      #limits li {
+        counter-increment: n;
+        display: grid;
+        grid-template-columns: 52px minmax(0, 1fr) minmax(0, 1.5fr);
+        gap: 6px 28px;
+        border-top: 1px solid #333336;
+        padding: 22px 0;
+        font-size: 17px;
+        line-height: 1.45;
+        color: #a1a1a6;
+      }
+      #limits li::before {
+        content: counter(n);
+        color: #6e6e73;
+        font-variant-numeric: tabular-nums;
+      }
+      #limits li b {
+        color: #f5f5f7;
+        font-size: 21px;
+        font-weight: 600;
+        letter-spacing: -0.022em;
+        line-height: 1.25;
+      }
+      #limits .btn {
+        background: #f5f5f7;
+        color: #1d1d1f;
+        font-size: 17px;
+        padding: 13px 26px;
+        margin-top: 34px;
+      }
+      #limits .btn:hover {
+        background: #fff;
+      }
+      .wordmark {
+        font-size: 20.5vw;
+        font-weight: 600;
+        letter-spacing: -0.065em;
+        line-height: 0.74;
+        color: #161618;
+        text-align: center;
+        margin-top: 90px;
+        height: 0.6em;
+        white-space: nowrap;
+        user-select: none;
+      }
+      #sources ol {
+        margin: 26px 0 0;
+        padding: 0;
+        list-style: none;
+        counter-reset: n;
+      }
+      #sources li {
+        counter-increment: n;
+        display: grid;
+        grid-template-columns: 28px minmax(0, 2.4fr) minmax(0, 1fr);
+        gap: 4px 24px;
+        padding: 16px 0;
+        border-top: 1px solid var(--line);
+        font-size: 15px;
+        line-height: 1.5;
+      }
+      #sources li::before {
+        content: counter(n);
+        color: var(--soft);
+      }
+      #sources li small {
+        font-size: 14px;
+        color: var(--soft);
+      }
+      #sources a {
+        overflow-wrap: anywhere;
+      }
+
+      @media (max-width: 900px) {
+        .demo,
+        .two,
+        .probe,
+        .test {
+          grid-template-columns: 1fr;
+        }
+        #bar a:not(.btn),
+        #bar button + button {
+          display: none;
+        }
+        .hit {
+          grid-template-columns: auto 1fr;
+        }
+        .hit p {
+          grid-column: 1/3;
+        }
+      }
+      @media (max-width: 640px) {
+        .wide {
+          padding: 0 18px;
+        }
+        section {
+          padding: 48px 0;
+        }
+        .card {
+          padding: 22px;
+        }
+        .demo {
+          padding: 0;
+        }
+        .see,
+        .set {
+          padding: 24px 22px;
+        }
+        .figures,
+        .steps {
+          grid-template-columns: 1fr 1fr;
+        }
+        #strip {
+          overflow-x: auto;
+          padding: 18px;
+        }
+        .film {
+          flex: 0 0 46px;
+        }
+        .film.on {
+          flex-basis: 246px;
+        }
+        .reads {
+          grid-template-columns: 1fr auto;
+          grid-auto-flow: dense;
+          gap: 4px 14px;
+        }
+        .reads .scale {
+          grid-column: 1/-1;
+        }
+        #curve text,
+        #plot text {
+          font-size: 20px;
+        }
+        #limits li {
+          grid-template-columns: 28px 1fr;
+        }
+        #limits li p {
+          grid-column: 2;
+        }
+        #sources li {
+          grid-template-columns: 24px 1fr;
+        }
+        #sources li small {
+          grid-column: 2;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav id="bar" aria-label="On this page">
+      <div class="wide">
+        <b>Machine learning</b><a href="#data">Data</a><a href="#pattern">Pattern</a><a href="#readings">Readings</a
+        ><a href="#test">Test</a><a href="#skin">Skin</a><a href="#limits">Limits</a><a href="#sources">Sources</a>
+        <button class="btn pri" type="button" data-try>Try it on a formula</button>
+      </div>
+    </nav>
+
+    <section id="top">
+      <div class="wide">
+        <h1>Sensory, predicted. <span>How machine learning reads a recipe.</span></h1>
+        <p class="lead">
+          A model learned from <span data-n="creams"></span> creams that a research group made and measured (<a
+            data-cite="safta"
+          ></a
+          >). Give it four amounts and it predicts how firm the cream will be, and how it clings and stretches when a
+          probe pulls away. Move a slider to try it.
+        </p>
+        <div class="card demo">
+          <div class="see" aria-live="polite">
+            <div class="word" id="word"></div>
+            <p id="rank"></p>
+            <svg class="cream" id="cream" aria-hidden="true"></svg>
+          </div>
+          <div class="set">
+            <div class="seg" role="group" aria-label="Load a recipe">
+              <button type="button" data-load="soft">Softest tested</button
+              ><button type="button" data-load="middle">Middle</button
+              ><button type="button" data-load="firm">Firmest tested</button>
+            </div>
+            <div id="knobs"></div>
+            <div class="reads" id="reads"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="data">
+      <div class="wide">
+        <h2>It learned from real creams. <span>All made and measured in one lab.</span></h2>
+        <p class="lead">
+          Safta and colleagues varied four amounts on purpose: two emulsifiers, a thickener and the oil phase. Water
+          made up the difference. A texture analyser then measured each cream (<a data-cite="safta"></a>).
+        </p>
+        <div class="figures">
+          <div><b data-n="creams"></b>creams</div>
+          <div><b data-n="recipes"></b>different recipes</div>
+          <div><b data-n="inputs"></b>amounts changed</div>
+          <div><b>3</b>measurements of each cream</div>
+        </div>
+        <div class="card" id="strip"></div>
+        <p class="small">
+          Each block is as tall as the measured firmness of the cream on it. Point at a cream to see its recipe. This is
+          a small set: for comparison, a 2026 model of cosmetic emulsions was trained on 27 (<a data-cite="solarte"></a
+          >). Recipes and readings come from Tables 11 and 4 of <a data-cite="safta"></a>, reused under
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. The
+          drawings are illustrations.
+        </p>
+      </div>
+    </section>
+
+    <section id="pattern">
+      <div class="wide">
+        <h2>It looks for one pattern. <span>What does each ingredient add?</span></h2>
+        <p class="lead">
+          The method is linear regression. It gives every ingredient one number, the firmness that each 1% adds, and
+          picks the numbers that come closest to all <span data-n="creams"></span> creams. To predict a new recipe, it
+          adds them up.
+        </p>
+        <div class="two">
+          <div class="card">
+            <h3>The whole sum, for the recipe above</h3>
+            <div class="sum" id="sum"></div>
+            <p class="small">
+              The starting point has no meaning by itself. It sets the level so that the sum fits the tested creams,
+              which is one reason the sum fails far away from them.
+            </p>
+          </div>
+          <div class="card">
+            <h3>What moves firmness most</h3>
+            <div class="sum" id="most"></div>
+            <p class="small">
+              Change from the lowest to the highest amount that was tested. The authors' own analysis agrees: the oil
+              phase had the greatest effect and the thickener the least (<a data-cite="safta"></a>).
+            </p>
+            <p class="takeaway">For a softer cream, lower the oil phase first.</p>
+          </div>
+        </div>
+        <h3 style="margin-top: 56px">What happens when you change a formula</h3>
+        <ol class="steps">
+          <li>
+            <b>It reads four amounts</b>Emulgade Sucro, cetearyl glucoside, Sepigel 305, and the total of all oils,
+            butters and fatty alcohols.
+          </li>
+          <li><b>It checks the range</b>If an amount was never tested, the app stops and tells you which one.</li>
+          <li><b>It adds up the sum</b>Once for each reading: firmness, consistency, adhesiveness and stringiness.</li>
+          <li><b>It shows its error</b>Every prediction comes with the model's average miss.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="readings">
+      <div class="wide">
+        <h2>Four readings. <span>A probe goes in and comes out.</span></h2>
+        <p class="lead">
+          A texture analyser pushes a probe into the cream and pulls it back while it records the force. The shape of
+          that curve gives the numbers (<a data-cite="tafuro"></a>).
+        </p>
+        <div class="probe">
+          <div class="card" id="meanings"></div>
+          <div class="card">
+            <svg
+              id="curve"
+              viewBox="0 0 560 380"
+              role="img"
+              aria-label="Drawing of force against time: a peak while the probe goes in, then a dip below zero while it comes out"
+            >
+              <path
+                data-part="1"
+                d="M60,210 C120,205 190,150 270,56 L276,210 Z"
+                fill="var(--blue)"
+                fill-opacity=".22"
+              />
+              <path
+                data-part="2"
+                d="M276,210 C282,300 300,322 318,318 C350,310 370,232 420,210 Z"
+                fill="var(--blue)"
+                fill-opacity=".22"
+              />
+              <path d="M60,40 V340 M60,210 H530" stroke="var(--line)" fill="none" />
+              <path
+                d="M60,210 C120,205 190,150 270,56 L276,210 C282,300 300,322 318,318 C350,310 370,232 420,212 C446,210 470,210 520,210"
+                fill="none"
+                stroke="var(--text)"
+                stroke-width="3"
+                stroke-linejoin="round"
+              />
+              <g data-part="0">
+                <path d="M60,56 H270" stroke="var(--blue)" stroke-width="2" stroke-dasharray="5 6" />
+                <circle cx="270" cy="56" r="8" fill="var(--blue)" />
+                <text x="286" y="61" style="fill: var(--blue); font-weight: 600">highest force</text>
+              </g>
+              <g data-part="3">
+                <path d="M318,318 H420 M318,308 V328 M420,308 V328" stroke="var(--blue)" stroke-width="3" />
+                <text x="434" y="323" style="fill: var(--blue); font-weight: 600">stretching</text>
+              </g>
+              <text x="60" y="26">Force</text>
+              <text x="530" y="232" text-anchor="end">Time</text>
+              <text x="150" y="366" text-anchor="middle">Probe goes in</text>
+              <text x="380" y="366" text-anchor="middle">Probe comes out</text>
+            </svg>
+            <p class="small">
+              A drawing to show the idea, not measured data. In the paper, stringiness came from a second probe setup
+              (<a data-cite="safta"></a>).
+            </p>
+          </div>
+        </div>
+        <p class="small" id="together"></p>
+      </div>
+    </section>
+
+    <section id="test">
+      <div class="wide">
+        <h2>Tested on recipes it had never seen.</h2>
+        <p class="lead">
+          Hide one recipe, learn from the rest, predict the hidden one, then move on to the next. A small data set can
+          make a model look better than it is unless training and testing are kept apart (<a data-cite="vabalas"></a>),
+          so the score on hidden recipes is the one to trust.
+        </p>
+        <div class="test">
+          <div class="card">
+            <svg
+              id="plot"
+              viewBox="0 0 640 560"
+              role="group"
+              aria-label="Predicted against measured firmness of the tested creams"
+            ></svg>
+          </div>
+          <div class="card result">
+            <div class="controls">
+              <div class="seg" role="group" aria-label="Which model">
+                <button type="button" data-model="Linear regression">Linear regression</button
+                ><button type="button" data-model="Random forest">Random forest</button>
+              </div>
+              <div class="seg" role="group" aria-label="Which creams">
+                <button type="button" data-seen="">Hidden recipes</button
+                ><button type="button" data-seen="1">Creams it trained on</button>
+              </div>
+            </div>
+            <div class="score" id="score"></div>
+            <p>R² for firmness. 1 is perfect, and 0 is no better than always guessing the average.</p>
+            <p id="verdict"></p>
+            <details style="margin-top: auto">
+              <summary>All test results</summary>
+              <div class="scroll"><table id="table"></table></div>
+            </details>
+          </div>
+        </div>
+        <div class="card hit" id="hit"></div>
+      </div>
+    </section>
+
+    <section id="skin">
+      <div class="wide">
+        <h2>From a probe to your skin. <span>What the evidence supports.</span></h2>
+        <p class="lead">
+          The data holds instrument readings, not panel scores. Its authors say that texture readings can predict
+          sensory qualities (<a data-cite="safta"></a>). How far that goes comes from studies that measured both.
+        </p>
+        <div class="two">
+          <div class="card">
+            <h3>Supported</h3>
+            <ul class="claims">
+              <li>
+                <b>Softness</b>Twelve expert assessors scored 13 emulsions. The firmer the instrument reading, the less
+                soft the emulsion felt (<a data-cite="imbart"></a>).
+              </li>
+              <li>
+                <b>Visible residue</b>In the same study, the firmer the instrument reading, the more residue the
+                assessors saw (<a data-cite="imbart"></a>).
+              </li>
+              <li>
+                <b>Machine learning can go further with panel data</b>A model trained on 117 formulations and ten
+                trained assessors predicted thickness, spreadability, adhesiveness and softness to within about 9 to 14
+                points on a 150-point scale. It read flow measurements, and a cosmetics maker funded it (<a
+                  data-cite="lee"
+                ></a
+                >).
+              </li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Not supported</h3>
+            <ul class="claims">
+              <li>
+                <b>Greasiness, stickiness and smoothness</b>These did not follow the main instrument readings across the
+                13 emulsions (<a data-cite="imbart"></a>).
+              </li>
+              <li>
+                <b>Stickiness, again</b>It was the hardest score for the 117-formulation model too, with an error of
+                about 22 points out of 150 (<a data-cite="lee"></a>).
+              </li>
+              <li>
+                <b>So the app stays careful</b>It turns firmness into one sensory word, soft, medium or firm.
+                Adhesiveness and stringiness stay as instrument readings, and the feel chart on the Formulation page is
+                labelled as theory.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="limits">
+      <div class="wide">
+        <h2>Know where it stops.</h2>
+        <p class="lead">Use it to choose which batch to make first. Then make the batch and test it.</p>
+        <ol id="stops"></ol>
+        <button class="btn" type="button" data-try>Try it on a formula</button>
+      </div>
+      <div class="wordmark" aria-hidden="true">Formulator</div>
+    </section>
+
+    <section id="sources">
+      <div class="wide">
+        <h2 style="font-size: 32px">Sources</h2>
+        <ol id="refs"></ol>
+      </div>
+    </section>
+
+    <div id="tip"></div>
+    <script>
+      window.__DATA__ = /*DATA*/ null;
+    </script>
+    <script>
+      /*SHARED_JS*/
+    </script>
+    <script>
+      (function () {
+        "use strict";
+        const {$, $$, esc, fmt, MODEL, REFERENCES} = FX;
+        const FIRM = MODEL.outputs[0],
+          INPUTS = MODEL.inputs,
+          creams = [...MODEL.creams].sort((a, b) => a.firmness_g - b.firmness_g);
+        const recipeOf = cream => INPUTS.map(x => cream[x.key]),
+          whole = n => Math.round(n).toLocaleString("en-US").replace("-", "−"),
+          signed = n => (n < 0 ? "" : "+") + whole(n),
+          grams = n => (n < 100 ? n.toFixed(1) : whole(n));
+
+        // ============================================================ citations and counts written into the text
+        const short = r => {
+          const who = r.authors.split(", ").map(a => a.replace(/ [A-Z-]+$/, ""));
+          return `${who[0]}${who.length > 2 ? " et al." : who.length === 2 ? ` and ${who[1]}` : ""}, ${r.year}`;
+        };
+        const cite = id => {
+          const r = REFERENCES.find(x => x.id === id);
+          return `<a href="${esc(r.url)}" title="${esc(r.title)}" target="_blank" rel="noopener">${short(r)}</a>`;
+        };
+        $$("[data-cite]").forEach(a => {
+          a.outerHTML = cite(a.dataset.cite);
+        });
+        $("#refs").innerHTML = REFERENCES.map(
+          r =>
+            `<li><span>${esc(r.authors)} (${r.year}). ${esc(r.title)}. <i>${esc(r.journal)}</i>. <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.url.replace("https://", ""))}</a></span><small>${esc(r.used_for)}</small></li>`,
+        ).join("");
+        const count = {
+          creams: creams.length,
+          recipes: new Set(creams.map(c => recipeOf(c).join())).size,
+          inputs: INPUTS.length,
+        };
+        $$("[data-n]").forEach(e => {
+          e.textContent = count[e.dataset.n];
+        });
+
+        // ============================================================ the model at work: four sliders, limited to the tested range
+        const presets = {
+          soft: recipeOf(creams[0]),
+          middle: INPUTS.map(x => (x.low + x.high) / 2),
+          firm: recipeOf(creams[creams.length - 1]),
+        };
+        let recipe = [...presets.middle];
+        const drawCream = FX.cream($("#cream"));
+        $("#knobs").innerHTML = INPUTS.map(
+          (x, n) => `<div class="knob"><label for="k${n}">${esc(x.name)}<output id="o${n}"></output></label>
+  <input id="k${n}" type="range" min="${x.low}" max="${x.high}" step="${(x.high - x.low) / 20}" style="--a:0%;--b:100%"><small><span>${fmt(x.low)}%</span><span>tested range</span><span>${fmt(x.high)}%</span></small></div>`,
+        ).join("");
+        INPUTS.forEach((x, n) =>
+          $("#k" + n).addEventListener("input", e => {
+            recipe[n] = Number(e.target.value);
+            show();
+          }),
+        );
+        $$("[data-load]").forEach(b =>
+          b.addEventListener("click", () => {
+            recipe = [...presets[b.dataset.load]];
+            show();
+          }),
+        );
+
+        function show() {
+          const values = FX.predict(recipe);
+          recipe.forEach((v, n) => {
+            $("#k" + n).value = v;
+            $("#o" + n).textContent = fmt(v) + "%";
+          });
+          $$("[data-load]").forEach(b =>
+            b.setAttribute(
+              "aria-pressed",
+              presets[b.dataset.load].every((v, n) => Math.abs(v - recipe[n]) < 1e-6),
+            ),
+          );
+          $("#word").textContent = FX.firmWord(values[0]);
+          $("#rank").textContent = FX.firmRank(values[0]);
+          drawCream(FX.place(FIRM, values[0]));
+          $("#reads").innerHTML = MODEL.outputs
+            .map(
+              (o, n) =>
+                `<span>${o.name}</span>${FX.scaleHTML(o, [{slot: "A", value: values[n]}])}<b class="num">${FX.reading(o, values[n])} <small>${o.unit} ±${FX.reading(o, o.miss)}</small></b>`,
+            )
+            .join("");
+          showSum(values[0]);
+        }
+
+        // ============================================================ the sum behind the prediction, one bar after the other
+        function showSum(total) {
+          const parts = [
+            {name: "Starting point", note: "the same for every recipe", value: FIRM.start},
+            ...INPUTS.map((x, n) => ({
+              name: x.name,
+              note: `${grams(FIRM.effects[n])} g × ${fmt(recipe[n])}%`,
+              value: FIRM.effects[n] * recipe[n],
+            })),
+          ];
+          const low = FIRM.start * 1.02,
+            high = FIRM.high * 1.06,
+            at = v => ((v - low) / (high - low)) * 100;
+          let level = 0;
+          const bar = (from, to, kind) =>
+            `<div class="track" style="--zero:${at(0).toFixed(1)}%"><i class="${kind}" style="left:${at(Math.min(from, to)).toFixed(1)}%;width:${Math.abs(at(to) - at(from)).toFixed(1)}%"></i></div>`;
+          $("#sum").innerHTML =
+            parts
+              .map(p => {
+                const from = level;
+                level += p.value;
+                return `<div>${esc(p.name)}<small>${p.note}</small></div>${bar(from, level, p.value < 0 ? "minus" : "")}<b>${signed(p.value)}</b>`;
+              })
+              .join("") +
+            `<div class="last"></div><div>Predicted firmness<small>average miss ${whole(FIRM.miss)} g</small></div>${bar(0, total, "total")}<b>${whole(total)} g</b>`;
+        }
+        const moves = INPUTS.map((x, n) => ({
+          name: x.name,
+          note: `${fmt(x.low)}% to ${fmt(x.high)}%`,
+          value: FIRM.effects[n] * (x.high - x.low),
+        })).sort((a, b) => b.value - a.value);
+        $("#most").innerHTML = moves
+          .map(
+            m =>
+              `<div>${esc(m.name)}<small>${m.note}</small></div><div class="track" style="--zero:0%"><i style="left:0;width:${((m.value / moves[0].value) * 100).toFixed(1)}%"></i></div><b>+${whole(m.value)} g</b>`,
+          )
+          .join("");
+
+        // ============================================================ the 19 creams, side by side
+        $("#strip").innerHTML = creams
+          .map(
+            c => `<button type="button" class="film" aria-label="Cream ${c.formula}: firmness ${whole(c.firmness_g)} g, ${INPUTS.map(x => `${x.name} ${fmt(c[x.key])}%`).join(", ")}">
+  <dl><div class="top"><span>${c.formula}</span><span>${whole(c.firmness_g)} g</span></div>${INPUTS.map(x => `<dt>${esc(x.name)}</dt><dd>${fmt(c[x.key])}%</dd>`).join("")}</dl>
+  <svg class="cream" aria-hidden="true"></svg><span class="plinth" style="height:${Math.round((150 * c.firmness_g) / creams[creams.length - 1].firmness_g)}px">${c.formula}</span></button>`,
+          )
+          .join("");
+        const films = $$(".film"),
+          open = f => films.forEach(x => x.classList.toggle("on", x === f));
+        films.forEach((f, n) => {
+          FX.cream($(".cream", f))(FX.place(FIRM, creams[n].firmness_g));
+          f.addEventListener("pointerenter", e => {
+            if (e.pointerType === "mouse") open(f);
+          });
+          f.addEventListener("focus", () => open(f));
+          f.addEventListener("click", () => open(f));
+        });
+        open(films[Math.floor(films.length / 2)]);
+
+        // ============================================================ what the four readings mean
+        const MEANING = {
+          // definitions from Tafuro et al. 2024
+          Firmness: "The highest force on the way in. How hard the cream pushes back.",
+          Consistency: "The area under the curve on the way in. The work it takes to push through the cream.",
+          Adhesiveness: "The area under the curve on the way out. The work it takes to pull free.",
+          Stringiness: "How the cream stretches before it lets go of the probe.",
+        };
+        $("#meanings").innerHTML = MODEL.outputs
+          .map(
+            (o, n) =>
+              `<button type="button" class="read" data-n="${n}"><b>${o.name}, ${o.unit}</b>${MEANING[o.name]}</button>`,
+          )
+          .join("");
+        const explain = n => {
+          $$(".read").forEach(b => b.setAttribute("aria-pressed", b.dataset.n === String(n)));
+          $$("#curve [data-part]").forEach(p => p.classList.toggle("on", p.dataset.part === String(n)));
+        };
+        $$(".read").forEach(b => {
+          b.addEventListener("click", () => explain(b.dataset.n));
+          b.addEventListener("pointerenter", () => explain(b.dataset.n));
+        });
+        explain(0);
+        const correlation = (a, b) => {
+          const mean = v => v.reduce((t, x) => t + x, 0) / v.length,
+            [ma, mb] = [mean(a), mean(b)],
+            dot = (u, mu, v, mv) => u.reduce((t, x, n) => t + (x - mu) * (v[n] - mv), 0);
+          return dot(a, ma, b, mb) / Math.sqrt(dot(a, ma, a, ma) * dot(b, mb, b, mb));
+        };
+        const columns = MODEL.outputs.map(o => creams.map(c => c[o.key])),
+          lowest = Math.min(...columns.flatMap((a, i) => columns.slice(i + 1).map(b => correlation(a, b))));
+        $("#together").textContent =
+          `In these ${count.creams} creams the four readings rise and fall together (correlation ${(Math.floor(lowest * 100) / 100).toFixed(2)} or higher), so read them as one scale from soft to firm.`;
+
+        // ============================================================ the test: predicted against measured
+        const AUTHORS = {q2: 0.82, extraFirmness: 600}; // the authors' own model: Tables 5 and 6 of Safta et al. 2023
+        const test = {model: "Linear regression", seen: ""},
+          MAX = 2500,
+          px = v => 62 + (v / MAX) * 560,
+          py = v => 500 - (v / MAX) * 480;
+        const ticks = [0, 500, 1000, 1500, 2000, 2500],
+          points = MODEL.creamTests.filter(t => t.output === FIRM.key),
+          of = model => points.filter(p => p.model === model);
+        const scoreOf = (output, model) => MODEL.modelTests.find(t => t.output === output && t.model === model);
+        $("#plot").innerHTML =
+          ticks
+            .map(
+              t =>
+                `<path d="M62,${py(t)} H622" stroke="var(--fill)"/><text x="52" y="${py(t) + 4}" text-anchor="end">${whole(t)}</text><text x="${px(t)}" y="522" text-anchor="middle">${whole(t)}</text>`,
+            )
+            .join("") +
+          `<path d="M${px(0)},${py(0)} L${px(MAX)},${py(MAX)}" stroke="var(--mid)" stroke-width="1.5"/><text x="${px(2010)}" y="${py(2130)}" text-anchor="end">a perfect prediction</text>
+  <text x="342" y="550" text-anchor="middle">Measured in the lab, g</text><text x="62" y="6">Predicted, g</text>` +
+          of(test.model)
+            .map(
+              p =>
+                `<circle class="dot" tabindex="0" data-f="${p.formula}" cx="${px(p.measured).toFixed(1)}" cy="${py(p.measured).toFixed(1)}" r="8.5"/>`,
+            )
+            .join("") +
+          `<text class="worst" id="worst"></text>`;
+        function showTest() {
+          const key = test.seen ? "predicted_after_training_on_it" : "predicted_unseen",
+            rows = of(test.model),
+            miss = p => Math.abs(p[key] - p.measured),
+            worst = rows.reduce((a, b) => (miss(a) > miss(b) ? a : b));
+          rows.forEach(p => {
+            const d = $(`#plot [data-f="${p.formula}"]`);
+            d.setAttribute("cy", py(p[key]).toFixed(1));
+            d.style.cy = py(p[key]).toFixed(1) + "px";
+            d.setAttribute(
+              "aria-label",
+              `Cream ${p.formula}: measured ${whole(p.measured)} g, predicted ${whole(p[key])} g`,
+            );
+          });
+          const above = worst[key] > worst.measured,
+            w = $("#worst");
+          w.textContent = `${worst.formula}, off by ${whole(miss(worst))} g`;
+          w.setAttribute(
+            "transform",
+            `translate(${px(worst.measured) + (above ? -2 : 14)},${py(worst[key]) + (above ? -17 : 5)})`,
+          );
+          w.setAttribute("text-anchor", above ? "middle" : "start");
+          const s = scoreOf(FIRM.key, test.model),
+            other = scoreOf(FIRM.key, test.model === "Linear regression" ? "Random forest" : "Linear regression"),
+            field = test.seen ? "R2_on_creams_it_trained_on" : "R2_on_unseen_recipes";
+          $("#score").textContent = s[field].toFixed(2);
+          const base = scoreOf(FIRM.key, "Average");
+          $("#verdict").innerHTML =
+            test.model === "Linear regression"
+              ? test.seen
+                ? `A little better than on hidden recipes (${s.R2_on_unseen_recipes.toFixed(2)}), as expected. The two are close, so the model learned the pattern and did not just remember the creams.`
+                : `It misses by ${whole(s.average_miss)} g on average, against ${whole(base.average_miss)} g when you always guess the average. The app uses this model. The authors' own statistical model scored ${AUTHORS.q2} on a similar test (Q², Table 5 of ${cite("safta")}).`
+              : test.seen
+                ? `A random forest is a more complex method, and it looks better here (${s[field].toFixed(2)} against ${other[field].toFixed(2)}). Now switch to hidden recipes.`
+                : `On recipes it has not seen, the random forest falls from ${s.R2_on_creams_it_trained_on.toFixed(2)} to ${s.R2_on_unseen_recipes.toFixed(2)}. It remembered the ${count.creams} creams more than it learned from them, so the app does not use it.`;
+          $$("[data-model]").forEach(b => b.setAttribute("aria-pressed", b.dataset.model === test.model));
+          $$("[data-seen]").forEach(b => b.setAttribute("aria-pressed", b.dataset.seen === test.seen));
+        }
+        $$("[data-model]").forEach(b =>
+          b.addEventListener("click", () => {
+            test.model = b.dataset.model;
+            showTest();
+          }),
+        );
+        $$("[data-seen]").forEach(b =>
+          b.addEventListener("click", () => {
+            test.seen = b.dataset.seen;
+            showTest();
+          }),
+        );
+        $$("#plot .dot").forEach(d =>
+          FX.tip.on(d, () => {
+            const p = of(test.model).find(x => x.formula === d.dataset.f),
+              guess = test.seen ? p.predicted_after_training_on_it : p.predicted_unseen,
+              c = creams.find(x => x.formula === p.formula);
+            return `<b>Cream ${p.formula}</b>Measured ${whole(p.measured)} g, predicted ${whole(guess)} g.<br>${INPUTS.map(x => `${esc(x.name)} ${fmt(c[x.key])}%`).join(", ")}.`;
+          }),
+        );
+        const LABEL = {
+          ...Object.fromEntries(MODEL.outputs.map(o => [o.key, o.name])),
+          spreadability_force_g: "Spreadability force",
+          viscosity_cP: "Viscosity",
+        };
+        $("#table").innerHTML =
+          `<tr><th>Reading</th><th>Model</th><th>R², trained on</th><th>R², hidden</th><th>Average miss</th></tr>` +
+          MODEL.modelTests
+            .map(
+              t =>
+                `<tr><td>${t.model === "Average" ? LABEL[t.output] : ""}</td><td>${t.model === "Average" ? "Always the average" : t.model}</td><td>${t.R2_on_creams_it_trained_on.toFixed(2)}</td><td>${t.R2_on_unseen_recipes.toFixed(2).replace("-", "−")}</td><td>${t.average_miss_percent}%</td></tr>`,
+            )
+            .join("");
+        const extra = MODEL.extra;
+        $("#hit").innerHTML =
+          `<div><small>Predicted</small><b>${whole(extra.predicted.firmness_g)} g</b></div><div><small>Measured</small><b>${whole(extra.measured.firmness_g)} g</b></div>
+  <p>After the ${count.creams}, the authors made one more cream with a new recipe (${cite("safta")}, Table 6). This model never trained on it. The authors' own model expected ${AUTHORS.extraFirmness} g, so read one good hit as encouraging, not as proof.</p>`;
+
+        // ============================================================ where it stops
+        const unseen = of("Linear regression")
+          .map(p => ({name: p.formula, miss: Math.abs(p.predicted_unseen - p.measured)}))
+          .sort((a, b) => b.miss - a.miss)[0];
+        $("#stops").innerHTML = [
+          [
+            "Only inside the tested range",
+            `${INPUTS.map(x => `${x.name} ${fmt(x.low)}–${fmt(x.high)}%`).join(", ")}. Outside it the app gives no number, because a model needs a defined domain in which it can be used (${cite("oecd")}, principle 3).`,
+          ],
+          [
+            "Only for creams like these",
+            "An oil, emulsifier or thickener that was not in the tested creams turns the answer into a rough guide, and the app says so.",
+          ],
+          [
+            "One lab, one base",
+            `The creams also contained urea, allantoin, glycerin, a preservative and 10% herbal extract (${cite("safta")}). Your base will differ.`,
+          ],
+          [
+            "It does miss",
+            `By ${whole(FIRM.miss)} g on average on hidden recipes, and by ${whole(unseen.miss)} g for cream ${unseen.name}. The app shows this error next to every prediction.`,
+          ],
+          [
+            "It reads a probe, not a person",
+            "Firmness stands in for softness. Greasiness, stickiness and absorption still need people to try the cream.",
+          ],
+        ]
+          .map(([title, text]) => `<li><b>${title}</b><p>${text}</p></li>`)
+          .join("");
+
+        // ============================================================ links and the menu
+        const bridge = FX.bridge("model");
+        $$("[data-try]").forEach(b => b.addEventListener("click", () => bridge.go("formulation")));
+        const links = $$("#bar a");
+        addEventListener(
+          "scroll",
+          () => {
+            const now = links
+              .map(a => $(a.getAttribute("href")))
+              .filter(s => s.getBoundingClientRect().top < innerHeight * 0.4)
+              .pop();
+            links.forEach(a => a.classList.toggle("on", !!now && a.getAttribute("href") === "#" + now.id));
+          },
+          {passive: true},
+        );
+        show();
+        showTest();
+      })();
+    </script>
+  </body>
+</html>

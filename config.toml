@@ -1,0 +1,17 @@
+# Streamlit's own widgets take their colours and fonts from here. The rest of the look is in web/theme.css.
+[theme]
+base = "light"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap"
+baseFontSize = 16
+baseRadius = "12px"
+buttonRadius = "full"
+primaryColor = "#0071E3"
+backgroundColor = "#F5F5F7"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#1D1D1F"
+linkColor = "#0066CC"
+borderColor = "#D2D2D7"
+
+[client]
+toolbarMode = "minimal"  # hides the Deploy button
